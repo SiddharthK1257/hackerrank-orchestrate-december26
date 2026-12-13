@@ -14,6 +14,7 @@ code/
 │   ├── models.py                # Typed domain dataclasses (Request, Scope, Ad, Delivery, Reports, Candidate)
 │   ├── data_loader.py           # Indexed SQLite + CSV + campaign brief loader (case_id/campaign_id isolated)
 │   ├── evidence_engine.py       # Strict as_of cutoff filter, report precedence, constraint extraction
+│   ├── llm_client.py            # Optional Gemini client with TokenUsageTracker, retries, and logging
 │   ├── metrics.py               # Funnel, outcome, secondary-rate, projected block, and worst-case cohort math
 │   ├── creative_analyzer.py     # Copy, CTA, language, placement clearance, image crop, and video segment analysis
 │   ├── comparison_engine.py     # Completed A/B test reconstruction & future test design with cost/deadline checks

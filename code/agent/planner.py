@@ -50,12 +50,17 @@ class CampaignPlanner:
         allocations, unallocated_budget, opt_notes = optimize_budget(bundle, candidates, constraints)
 
         decision_metrics = self._build_decision_metrics(candidates, constraints)
-        creative_recs = self.creative_analyzer.build_creative_recommendations(
-            bundle, candidates, allocations, assessments, constraints
-        )
         analyzed_comps, comp_refs = self.comparison_engine.analyze_completed_tests(bundle)
+        creative_recs = self.creative_analyzer.build_creative_recommendations(
+            bundle, candidates, allocations, assessments, constraints, analyzed_comps=analyzed_comps
+        )
         proposed_comps, prop_refs = self.comparison_engine.build_proposed_test(
-            bundle, candidates, creative_recs, float(unallocated_budget), constraints
+            bundle,
+            candidates,
+            creative_recs,
+            float(unallocated_budget),
+            constraints,
+            analyzed_comps=analyzed_comps,
         )
         comparisons = analyzed_comps + proposed_comps
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import logging
 import sys
 import time
 from pathlib import Path
@@ -18,8 +19,11 @@ if str(CODE_DIR) not in sys.path:
 
 from agent.creative_analyzer import CreativeAnalyzer
 from agent.data_loader import DatasetRepository
+from agent.llm_client import OptionalGeminiClient
 from agent.planner import CampaignPlanner
 from agent.validator import REQUIRED_COLUMNS, validate_output_csv
+
+logger = logging.getLogger("marketing_agent")
 
 
 def write_usage_report(
@@ -73,19 +77,31 @@ def run_pipeline(
     usage_report_path: Path | None = None,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
     repo = DatasetRepository(dataset_dir)
     catalog_path = CODE_DIR / "prompts" / "media_catalog.json"
-    analyzer = CreativeAnalyzer(dataset_dir, catalog_path)
+    llm_client = OptionalGeminiClient()
+    analyzer = CreativeAnalyzer(dataset_dir, catalog_path, llm_client=llm_client)
     planner = CampaignPlanner(repo, analyzer)
 
     requests = repo.load_requests(requests_csv)
+    logger.info("Loaded %d requests from %s", len(requests), requests_csv)
     rows: list[dict[str, Any]] = []
     traces: list[dict[str, Any]] = []
+    failed_cases: list[str] = []
 
     for req in requests:
-        row, trace = planner.plan_case(req)
-        rows.append(row)
-        traces.append(trace)
+        try:
+            row, trace = planner.plan_case(req)
+            rows.append(row)
+            traces.append(trace)
+        except Exception as exc:
+            logger.exception("Failed planning %s: %s", req.case_id, exc)
+            failed_cases.append(req.case_id)
+            raise
 
     output_csv.parent.mkdir(parents=True, exist_ok=True)
     with open(output_csv, "w", encoding="utf-8", newline="\n") as f:
@@ -100,23 +116,18 @@ def run_pipeline(
 
     elapsed = time.perf_counter() - t0
     validation = validate_output_csv(output_csv, repo, requests_csv=requests_csv)
+    llm_stats = llm_client.tracker.to_dict()
 
     if usage_report_path is not None:
-        llm_stats = {
-            "provider": "None (Deterministic Engine)",
-            "model": "deterministic-python-v1",
-            "calls": 0,
-            "input_tokens": 0,
-            "output_tokens": 0,
-            "estimated_cost_usd": 0.0,
-        }
         write_usage_report(usage_report_path, len(requests), elapsed, llm_stats)
 
     return {
         "requests_count": len(requests),
+        "failed_count": len(failed_cases),
         "elapsed_sec": round(elapsed, 3),
         "output_csv": str(output_csv),
         "traces_path": str(traces_path),
+        "llm_usage": llm_stats,
         "validation": validation,
     }
 

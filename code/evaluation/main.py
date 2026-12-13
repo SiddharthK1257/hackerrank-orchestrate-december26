@@ -273,12 +273,32 @@ def evaluate_scored_run(
 
         # A/B comparison checks
         comps = parsed["comparisons_json"]
-        analyzed_ids = {cp.get("comparison_id") for cp in comps if cp.get("status") == "analyzed"}
+        analyzed_by_id = {cp.get("comparison_id"): cp for cp in comps if cp.get("status") == "analyzed"}
+        analyzed_ids = set(analyzed_by_id.keys())
         expected_ab_ids = set(bundle.ab_tests_by_comparison.keys())
         if expected_ab_ids - analyzed_ids:
             rs_errs.append(f"Missing completed A/B analysis for {sorted(expected_ab_ids - analyzed_ids)}")
         if analyzed_ids & excluded_set:
             rs_errs.append("Analyzed comparison violates as_of cutoff")
+
+        invalid_pool_markers = [
+            "cannot clear household overlap",
+            "cannot be joined back",
+            "never used the first-install assignment roster",
+            "contains repeat shoppers",
+            "reconcile within each delivery only",
+        ]
+        has_invalid_ab_pool = False
+        for ab_id, ab_rows in bundle.ab_tests_by_comparison.items():
+            ab_blob = " ".join(r.assignment_method.lower() for r in ab_rows)
+            if len(ab_rows) > 2 and any(m in ab_blob for m in invalid_pool_markers):
+                has_invalid_ab_pool = True
+                ac = analyzed_by_id.get(ab_id, {})
+                finding_low = str(ac.get("finding", "")).lower()
+                if "(pooled " in finding_low:
+                    rs_errs.append(f"{ab_id} falsely pooled invalid/contaminated deliveries")
+                if "invalid" not in finding_low:
+                    rs_errs.append(f"{ab_id} did not flag invalid pooling")
 
         proposed_list = [cp for cp in comps if cp.get("status") == "proposed"]
         for cp in proposed_list:
@@ -294,8 +314,23 @@ def evaluate_scored_run(
                     rs_errs.append(f"Proposed test generated even though {sz_ad} cohort is not settled at 0")
 
         ql = req.question.lower()
+        if "if needed, propose" in ql and "return risk" in ql:
+            has_ret_fail = any(c.scope.eligible == 1 and c.meets_limit is False for c in cands)
+            if has_ret_fail and not proposed_list:
+                rs_errs.append("Missing conditional return-risk proposed test after secondary failure")
+            if not has_ret_fail and proposed_list:
+                rs_errs.append("Proposed return-risk test even though all eligible candidates pass secondary limit")
+
+        if "keep visible?" in ql and proposed_list:
+            if any("approved creative & visual focus" in str(v).lower() for v in proposed_list[0].get("varied", [])):
+                rs_errs.append("Placement-review proposed test varied placeholder instead of follow-up edit")
+
         needs_proposed = (
             bool(constraints.get("draft_creative_question"))
+            or (
+                has_invalid_ab_pool
+                and any(k in ql for k in ["rerun", "clean comparison", "different assignment", "inconclusive"])
+            )
             or any(
                 k in ql
                 for k in [
@@ -312,7 +347,7 @@ def evaluate_scored_run(
             )
         ) and not constraints.get("settled_zero_test_ad")
         if needs_proposed and not proposed_list:
-            rs_errs.append("Missing required proposed A/B comparison for test/slot request")
+            rs_errs.append("Missing required proposed A/B comparison for test/slot/rerun request")
 
         active_lim_text = " ".join(
             act.reason

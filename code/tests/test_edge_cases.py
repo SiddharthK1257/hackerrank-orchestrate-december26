@@ -147,3 +147,62 @@ def test_new_creative_brief_and_language_comparison() -> None:
     row641, _ = planner.plan_case(reqs["case_641"])
     comp641 = json.loads(row641["comparisons_json"])[0]
     assert len(comp641["varied"]) >= 2 and "multiple elements varied" in comp641["finding"].lower()
+
+
+def test_ab_pooling_validity_and_clean_rerun() -> None:
+    repo, planner = _make_planner()
+    reqs = {r.case_id: r for r in repo.load_requests("marketing_requests.csv")}
+
+    # Clean pooling cases: should pool deliveries and fund challenger
+    for cid in ["case_107", "case_355", "case_412", "case_457"]:
+        row, _ = planner.plan_case(reqs[cid])
+        comps = json.loads(row["comparisons_json"])
+        analyzed = [c for c in comps if c["status"] == "analyzed"][0]
+        assert "(pooled " in analyzed["finding"]
+        assert "invalid" not in analyzed["finding"].lower()
+
+    # Contaminated refill cases: must NOT pool, must flag invalid pooling, and must propose clean rerun
+    for cid in ["case_52", "case_219", "case_541", "case_596"]:
+        row, _ = planner.plan_case(reqs[cid])
+        comps = json.loads(row["comparisons_json"])
+        analyzed = [c for c in comps if c["status"] == "analyzed"][0]
+        proposed = [c for c in comps if c["status"] == "proposed"]
+        assert "(pooled " not in analyzed["finding"], f"{cid} falsely pooled"
+        assert "invalid" in analyzed["finding"].lower(), f"{cid} missing invalid pooling flag"
+        assert len(proposed) == 1, f"{cid} missing clean rerun proposal"
+
+
+def test_conditional_return_risk_and_placement_review_proposals() -> None:
+    repo, planner = _make_planner()
+    reqs = {r.case_id: r for r in repo.load_requests("marketing_requests.csv")}
+
+    # case_161 fails return cap -> proposes return-risk follow-up; case_449 passes -> no follow-up
+    row161, _ = planner.plan_case(reqs["case_161"])
+    assert any(c["status"] == "proposed" for c in json.loads(row161["comparisons_json"]))
+    row449, _ = planner.plan_case(reqs["case_449"])
+    assert not any(c["status"] == "proposed" for c in json.loads(row449["comparisons_json"]))
+
+    # case_638 crop rollout -> no bogus proposed test
+    row638, _ = planner.plan_case(reqs["case_638"])
+    assert not any(c["status"] == "proposed" for c in json.loads(row638["comparisons_json"]))
+
+    # case_61 placement review -> proposed test tests actual follow-up question
+    row61, _ = planner.plan_case(reqs["case_61"])
+    p61 = [c for c in json.loads(row61["comparisons_json"]) if c["status"] == "proposed"][0]
+    assert "approved creative & visual focus" not in " ".join(p61["varied"]).lower()
+
+
+def test_token_usage_tracker_accounting() -> None:
+    from agent.llm_client import OptionalGeminiClient, TokenUsageTracker
+
+    tracker = TokenUsageTracker(provider="Google Gemini", model="gemini-2.0-flash")
+    tracker.record("gemini-2.0-flash", 1000, 500)
+    d = tracker.to_dict()
+    assert d["calls"] == 1
+    assert d["total_tokens"] == 1500
+    assert d["estimated_cost_usd"] > 0
+
+    client = OptionalGeminiClient()
+    if not client.enabled:
+        assert client.generate_text("ping") is None
+        assert client.tracker.calls == 0

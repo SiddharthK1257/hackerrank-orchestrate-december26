@@ -19,12 +19,12 @@
 | case_36 | campaign_02 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_09@scope_1379=$125], unalloc=$0, refs=11, comps=0, recs=0). |
 | case_37 | campaign_21 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_98@scope_655=$65, ad_98@scope_656=$35], unalloc=$30, refs=17, comps=0, recs=0). |
 | case_38 | campaign_15 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_67@scope_329=$145], unalloc=$0, refs=15, comps=0, recs=0). |
-| case_41 | campaign_04 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_147@scope_140=$135], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_41 | campaign_04 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_147@scope_140=$135], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_43 | campaign_09 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_41@scope_333=$160], unalloc=$0, refs=12, comps=0, recs=0). |
 | case_44 | campaign_11 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_50@scope_1380=$125], unalloc=$0, refs=11, comps=0, recs=0). |
 | case_46 | campaign_13 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_58@scope_1082=$135], unalloc=$0, refs=17, comps=0, recs=0). |
-| case_47 | campaign_13 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_162@scope_177=$135], unalloc=$0, refs=21, comps=2, recs=1). |
-| case_48 | campaign_12 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_160@scope_173=$130], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_47 | campaign_13 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_162@scope_177=$135], unalloc=$0, refs=21, comps=1, recs=0). |
+| case_48 | campaign_12 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_160@scope_173=$130], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_49 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_72@scope_666=$150], unalloc=$0, refs=20, comps=0, recs=0). |
 | case_50 | campaign_01 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_01@scope_287=$47, ad_05@scope_288=$68], unalloc=$51, refs=16, comps=1, recs=1). |
 | case_52 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_71@scope_191=$150], unalloc=$0, refs=29, comps=2, recs=1). |
@@ -112,11 +112,11 @@
 | case_157 | campaign_21 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_98@scope_1141=$130], unalloc=$0, refs=16, comps=1, recs=1). |
 | case_158 | campaign_26 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_123@scope_1387=$155], unalloc=$0, refs=11, comps=0, recs=0). |
 | case_160 | campaign_04 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_21@scope_1144=$135], unalloc=$0, refs=20, comps=1, recs=1). |
-| case_161 | campaign_20 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_92@scope_208=$125], unalloc=$0, refs=27, comps=2, recs=0). |
+| case_161 | campaign_20 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_92@scope_208=$125], unalloc=$0, refs=27, comps=2, recs=1). |
 | case_162 | campaign_17 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_75@scope_1146=$155], unalloc=$0, refs=18, comps=0, recs=0). |
 | case_164 | campaign_01 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_01@scope_400=$120], unalloc=$0, refs=15, comps=0, recs=0). |
 | case_165 | campaign_29 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_135@scope_1388=$72, ad_136@scope_1389=$53], unalloc=$0, refs=14, comps=1, recs=1). |
-| case_166 | campaign_24 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_179@scope_223=$145], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_166 | campaign_24 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_179@scope_223=$145], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_168 | campaign_06 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_29@scope_404=$72], unalloc=$73, refs=16, comps=1, recs=1). |
 | case_169 | campaign_10 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_47@scope_733=$120], unalloc=$0, refs=25, comps=0, recs=0). |
 | case_170 | campaign_23 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_107@scope_1149=$140], unalloc=$0, refs=23, comps=1, recs=1). |
@@ -239,8 +239,8 @@
 | case_314 | campaign_30 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_139@scope_1235=$130], unalloc=$0, refs=17, comps=0, recs=0). |
 | case_315 | campaign_25 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_117@scope_487=$150], unalloc=$0, refs=12, comps=0, recs=0). |
 | case_316 | campaign_05 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_25@scope_843=$140], unalloc=$0, refs=20, comps=0, recs=0). |
-| case_317 | campaign_06 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_151@scope_148=$145], unalloc=$0, refs=21, comps=2, recs=1). |
-| case_318 | campaign_08 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_154@scope_156=$155], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_317 | campaign_06 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_151@scope_148=$145], unalloc=$0, refs=21, comps=1, recs=0). |
+| case_318 | campaign_08 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_154@scope_156=$155], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_319 | campaign_08 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_37@scope_1405=$92, ad_38@scope_1406=$63], unalloc=$0, refs=18, comps=1, recs=1). |
 | case_320 | campaign_25 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_117@scope_1407=$55, ad_118@scope_1408=$85], unalloc=$10, refs=18, comps=1, recs=1). |
 | case_322 | campaign_22 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_102@scope_488=$135], unalloc=$0, refs=15, comps=0, recs=0). |
@@ -257,7 +257,7 @@
 | case_334 | campaign_04 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_23@scope_850=$67, ad_23@scope_851=$35], unalloc=$33, refs=17, comps=0, recs=0). |
 | case_335 | campaign_07 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_34@scope_853=$75], unalloc=$75, refs=14, comps=0, recs=0). |
 | case_336 | campaign_14 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_63@scope_1246=$140], unalloc=$0, refs=17, comps=0, recs=0). |
-| case_337 | campaign_05 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_149@scope_144=$140], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_337 | campaign_05 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_149@scope_144=$140], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_339 | campaign_11 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_50@scope_498=$125], unalloc=$0, refs=15, comps=0, recs=0). |
 | case_340 | campaign_24 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_113@scope_854=$145], unalloc=$0, refs=25, comps=0, recs=0). |
 | case_342 | campaign_22 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_101@scope_860=$135], unalloc=$0, refs=25, comps=0, recs=0). |
@@ -288,7 +288,7 @@
 | case_375 | campaign_24 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_113@scope_1415=$82, ad_114@scope_1416=$48], unalloc=$15, refs=14, comps=1, recs=1). |
 | case_376 | campaign_23 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_205@scope_1263=$140], unalloc=$0, refs=29, comps=2, recs=1). |
 | case_377 | campaign_03 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_13@scope_1266=$130], unalloc=$0, refs=20, comps=1, recs=1). |
-| case_378 | campaign_22 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_175@scope_215=$135], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_378 | campaign_22 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_175@scope_215=$135], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_379 | campaign_29 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_207@scope_1268=$125], unalloc=$0, refs=29, comps=2, recs=1). |
 | case_380 | campaign_04 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_21@scope_521=$135], unalloc=$0, refs=14, comps=0, recs=0). |
 | case_382 | campaign_23 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_107@scope_525=$140], unalloc=$0, refs=17, comps=0, recs=0). |
@@ -317,7 +317,7 @@
 | case_407 | campaign_11 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_51@scope_1279=$125], unalloc=$0, refs=16, comps=1, recs=1). |
 | case_408 | campaign_24 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_114@scope_536=$145], unalloc=$0, refs=15, comps=0, recs=0). |
 | case_409 | campaign_01 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_212@scope_1281=$120], unalloc=$0, refs=23, comps=2, recs=1). |
-| case_411 | campaign_19 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_171@scope_202=$120], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_411 | campaign_19 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_171@scope_202=$120], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_412 | campaign_03 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_146@scope_135=$130], unalloc=$0, refs=26, comps=2, recs=1). |
 | case_413 | campaign_27 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_127@scope_1284=$160], unalloc=$0, refs=17, comps=0, recs=0). |
 | case_414 | campaign_20 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_92@scope_321=$73, ad_93@scope_322=$70], unalloc=$41, refs=16, comps=1, recs=1). |
@@ -329,10 +329,10 @@
 | case_421 | campaign_05 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_24@scope_546=$140], unalloc=$0, refs=12, comps=0, recs=0). |
 | case_422 | campaign_01 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_01@scope_547=$120], unalloc=$0, refs=12, comps=0, recs=0). |
 | case_423 | campaign_14 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_64@scope_909=$70], unalloc=$70, refs=14, comps=0, recs=0). |
-| case_424 | campaign_10 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_157@scope_165=$120], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_424 | campaign_10 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_157@scope_165=$120], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_425 | campaign_21 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_97@scope_1287=$130], unalloc=$0, refs=17, comps=0, recs=0). |
 | case_426 | campaign_04 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_21@scope_297=$58, ad_23@scope_298=$77], unalloc=$46, refs=16, comps=1, recs=1). |
-| case_427 | campaign_29 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_185@scope_244=$125], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_427 | campaign_29 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_185@scope_244=$125], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_429 | campaign_23 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[none], unalloc=$140, refs=17, comps=0, recs=0). |
 | case_430 | campaign_15 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_67@scope_913=$72, ad_68@scope_914=$35], unalloc=$38, refs=17, comps=0, recs=0). |
 | case_431 | campaign_05 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_24@scope_550=$140], unalloc=$0, refs=14, comps=0, recs=0). |
@@ -351,7 +351,7 @@
 | case_446 | campaign_22 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_102@scope_323=$51, ad_101@scope_324=$71], unalloc=$54, refs=16, comps=1, recs=1). |
 | case_447 | campaign_01 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_05@scope_930=$120], unalloc=$0, refs=25, comps=0, recs=0). |
 | case_448 | campaign_21 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_97@scope_1292=$130], unalloc=$0, refs=17, comps=0, recs=0). |
-| case_449 | campaign_20 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_173@scope_206=$125], unalloc=$0, refs=26, comps=2, recs=0). |
+| case_449 | campaign_20 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_173@scope_206=$125], unalloc=$0, refs=26, comps=1, recs=0). |
 | case_450 | campaign_27 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_128@scope_933=$160], unalloc=$0, refs=25, comps=0, recs=0). |
 | case_451 | campaign_11 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_50@scope_1294=$125], unalloc=$0, refs=16, comps=1, recs=1). |
 | case_452 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_72@scope_1297=$150], unalloc=$0, refs=17, comps=1, recs=1). |
@@ -359,7 +359,7 @@
 | case_454 | campaign_08 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_215@scope_1299=$155], unalloc=$0, refs=23, comps=2, recs=1). |
 | case_455 | campaign_19 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_217@scope_1301=$120], unalloc=$0, refs=23, comps=2, recs=1). |
 | case_456 | campaign_09 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_194@scope_1303=$160], unalloc=$0, refs=29, comps=2, recs=1). |
-| case_457 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_167@scope_189=$150], unalloc=$0, refs=28, comps=2, recs=1). |
+| case_457 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_167@scope_189=$150], unalloc=$0, refs=28, comps=1, recs=1). |
 | case_458 | campaign_11 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_159@scope_169=$125], unalloc=$0, refs=21, comps=2, recs=1). |
 | case_459 | campaign_05 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_24@scope_1306=$110], unalloc=$30, refs=18, comps=1, recs=1). |
 | case_460 | campaign_26 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_123@scope_935=$155], unalloc=$0, refs=25, comps=0, recs=0). |
@@ -397,7 +397,7 @@
 | case_498 | campaign_15 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_68@scope_583=$72], unalloc=$73, refs=12, comps=0, recs=0). |
 | case_499 | campaign_09 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_41@scope_970=$160], unalloc=$0, refs=14, comps=0, recs=0). |
 | case_500 | campaign_30 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_139@scope_1435=$75, ad_140@scope_1436=$55], unalloc=$0, refs=14, comps=1, recs=1). |
-| case_501 | campaign_14 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_164@scope_181=$140], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_501 | campaign_14 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_164@scope_181=$140], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_502 | campaign_01 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_01@scope_1321=$120], unalloc=$0, refs=17, comps=0, recs=0). |
 | case_503 | campaign_29 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_186@scope_246=$125], unalloc=$0, refs=21, comps=2, recs=1). |
 | case_505 | campaign_25 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_117@scope_975=$75, ad_118@scope_976=$35], unalloc=$40, refs=17, comps=0, recs=0). |
@@ -419,7 +419,7 @@
 | case_526 | campaign_21 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_97@scope_990=$65, ad_98@scope_991=$35], unalloc=$30, refs=17, comps=0, recs=0). |
 | case_528 | campaign_21 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_174@scope_211=$130], unalloc=$0, refs=21, comps=2, recs=1). |
 | case_529 | campaign_20 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_93@scope_994=$62, ad_93@scope_995=$35], unalloc=$28, refs=17, comps=0, recs=0). |
-| case_531 | campaign_23 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_177@scope_219=$140], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_531 | campaign_23 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_177@scope_219=$140], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_532 | campaign_02 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_11@scope_1441=$125], unalloc=$0, refs=11, comps=0, recs=0). |
 | case_533 | campaign_09 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_41@scope_1442=$60, ad_42@scope_1443=$90], unalloc=$10, refs=18, comps=1, recs=1). |
 | case_534 | campaign_28 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_131@scope_1331=$120], unalloc=$0, refs=17, comps=0, recs=0). |
@@ -427,8 +427,8 @@
 | case_536 | campaign_23 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_204@scope_1333=$140], unalloc=$0, refs=29, comps=2, recs=1). |
 | case_537 | campaign_12 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_55@scope_996=$65, ad_55@scope_997=$35], unalloc=$30, refs=17, comps=0, recs=0). |
 | case_538 | campaign_04 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_23@scope_999=$135], unalloc=$0, refs=25, comps=0, recs=0). |
-| case_539 | campaign_01 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_143@scope_127=$120], unalloc=$0, refs=21, comps=2, recs=1). |
-| case_541 | campaign_30 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_139@scope_250=$130], unalloc=$0, refs=27, comps=1, recs=0). |
+| case_539 | campaign_01 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_143@scope_127=$120], unalloc=$0, refs=21, comps=1, recs=0). |
+| case_541 | campaign_30 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_139@scope_250=$130], unalloc=$0, refs=27, comps=2, recs=0). |
 | case_542 | campaign_23 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_108@scope_606=$140], unalloc=$0, refs=15, comps=0, recs=0). |
 | case_543 | campaign_19 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_85@scope_1003=$120], unalloc=$0, refs=25, comps=0, recs=0). |
 | case_544 | campaign_25 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_117@scope_1006=$150], unalloc=$0, refs=14, comps=0, recs=0). |
@@ -475,7 +475,7 @@
 | case_592 | campaign_17 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_75@scope_315=$69, ad_76@scope_316=$78], unalloc=$57, refs=16, comps=1, recs=1). |
 | case_593 | campaign_30 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_139@scope_1041=$130], unalloc=$0, refs=25, comps=0, recs=0). |
 | case_595 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_71@scope_1355=$150], unalloc=$0, refs=17, comps=1, recs=1). |
-| case_596 | campaign_09 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_41@scope_162=$160], unalloc=$0, refs=27, comps=1, recs=0). |
+| case_596 | campaign_09 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_41@scope_162=$160], unalloc=$0, refs=27, comps=2, recs=0). |
 | case_597 | campaign_02 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_11@scope_642=$62], unalloc=$63, refs=12, comps=0, recs=0). |
 | case_598 | campaign_07 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_33@scope_303=$60, ad_34@scope_304=$82], unalloc=$65, refs=16, comps=1, recs=1). |
 | case_599 | campaign_13 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_58@scope_1358=$135], unalloc=$0, refs=16, comps=1, recs=1). |
@@ -507,10 +507,10 @@
 | case_628 | campaign_18 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_81@scope_1449=$60, ad_82@scope_1450=$90], unalloc=$10, refs=18, comps=1, recs=1). |
 | case_629 | campaign_17 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_76@scope_1078=$77], unalloc=$78, refs=14, comps=0, recs=0). |
 | case_631 | campaign_21 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_97@scope_1451=$80, ad_98@scope_1452=$50], unalloc=$0, refs=18, comps=1, recs=1). |
-| case_632 | campaign_17 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_168@scope_194=$155], unalloc=$0, refs=21, comps=2, recs=1). |
+| case_632 | campaign_17 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_168@scope_194=$155], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_634 | campaign_08 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_37@scope_653=$155], unalloc=$0, refs=12, comps=0, recs=0). |
 | case_635 | campaign_30 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_139@scope_654=$130], unalloc=$0, refs=12, comps=0, recs=0). |
-| case_638 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_188@scope_1453=$150], unalloc=$0, refs=26, comps=2, recs=1). |
+| case_638 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_188@scope_1453=$150], unalloc=$0, refs=26, comps=1, recs=1). |
 | case_639 | campaign_16 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[none], unalloc=$150, refs=27, comps=1, recs=0). |
 | case_640 | campaign_19 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_189@scope_1458=$120], unalloc=$0, refs=21, comps=1, recs=0). |
 | case_641 | campaign_19 | **PASS** | PASS | PASS | PASS | PASS | All checks passed (alloc=[ad_190@scope_1460=$120], unalloc=$0, refs=21, comps=1, recs=0). |

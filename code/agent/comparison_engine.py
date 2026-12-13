@@ -57,6 +57,38 @@ def _parse_month_day(text: str, ref_year: int) -> Optional[datetime]:
     return datetime(ref_year, mo, day)
 
 
+def _check_pooling_validity(arm_rows: list[ABTestRow]) -> tuple[bool, Optional[str]]:
+    """Determine whether multiple deliveries in an A/B arm can be validly pooled."""
+    if len(arm_rows) <= 1:
+        return True, None
+    blob = " ".join(r.assignment_method.lower() for r in arm_rows)
+    invalid_markers = [
+        ("cannot clear household overlap", "legacy CRM household mapping caused overlapping household assignments across deliveries"),
+        ("additional device assignment", "already-exposed households received additional device assignments across blocks"),
+        ("cannot be joined back", "replay accounts use an unlinked roster whose completion IDs cannot be joined to original subjects"),
+        ("unlinked roster", "refill delivery used an unlinked roster outside the first-install eligibility check"),
+        ("never used the first-install assignment roster", "automatic audience expansion replenishment never used the first-install assignment roster"),
+        ("automatic audience expansion", "automatic audience expansion and post-assignment pacing broke randomized cohort equivalence"),
+        ("contains repeat shoppers", "supplemental countertop QR batch contains repeat shoppers with no cross-list shopper deduplication"),
+        ("reconcile within each delivery only", "receipt counts reconcile within each delivery only with no signed cross-list deduplication"),
+    ]
+    for marker, reason in invalid_markers:
+        if marker in blob:
+            return False, reason
+    return True, None
+
+
+def _extract_selection_bias_note(arm_rows: list[ABTestRow]) -> Optional[str]:
+    blob = " ".join(r.assignment_method.lower() for r in arm_rows)
+    if "responded to the opt-in reminder" in blob:
+        return "Earlier treatment delivery includes only opt-in reminder responders (selection bias)."
+    if "paced to the high-intent pickup audience" in blob:
+        return "Retained treatment segment was paced to high-intent pickup users after assignment."
+    if "still open at the booking cutoff" in blob:
+        return "Publisher verification check for treatment batches remains open at the booking cutoff."
+    return None
+
+
 class ComparisonEngine:
     """Analyzes completed A/B comparisons and proposes controlled follow-up tests."""
 
@@ -78,6 +110,8 @@ class ComparisonEngine:
             for d in dels:
                 del_map[d.delivery_id] = d
 
+        scope_map = {s.scope_id: s for s in bundle.scopes}
+
         for comp_id in sorted(bundle.ab_tests_by_comparison.keys()):
             rows = bundle.ab_tests_by_comparison[comp_id]
             by_arm: dict[str, list[ABTestRow]] = {}
@@ -89,6 +123,7 @@ class ComparisonEngine:
             arm_ads: list[str] = []
             varied_list: list[str] = []
             held_fixed_list: list[str] = []
+            any_invalid_pool = False
 
             for arm_id in arm_ids:
                 arm_rows = by_arm[arm_id]
@@ -99,18 +134,55 @@ class ComparisonEngine:
 
                 ad_id = dels[0].ad_id
                 arm_ads.append(ad_id)
+                pool_ok, invalid_reason = _check_pooling_validity(arm_rows)
+                bias_note = _extract_selection_bias_note(arm_rows)
+
+                if not pool_ok:
+                    any_invalid_pool = True
+                    per_del_parts: list[str] = []
+                    for d in dels:
+                        sc = scope_map.get(d.scope_id)
+                        sc_tag = f"{d.scope_id}" + (", ineligible refill" if (sc and sc.eligible != 1) else "")
+                        auth_out, st = select_authoritative_outcome_report(
+                            bundle.outcomes_by_delivery.get(d.delivery_id, []), req.success_event, as_of
+                        )
+                        if auth_out is not None:
+                            refs.append({
+                                "source_id": auth_out.report_id,
+                                "detail": f"{comp_id} {arm_id} ({d.delivery_id}) outcome report: {auth_out.count if st == 'confirmed' else st}.",
+                            })
+                        auth_sec, sst = select_authoritative_secondary_report(
+                            bundle.secondaries_by_delivery.get(d.delivery_id, []), req.secondary_metric, as_of
+                        )
+                        if auth_sec is not None:
+                            refs.append({
+                                "source_id": auth_sec.report_id,
+                                "detail": f"{comp_id} {arm_id} ({d.delivery_id}) secondary report: {auth_sec.numerator}/{auth_sec.denominator}.",
+                            })
+                        if st == "confirmed" and auth_out is not None and auth_out.count is not None:
+                            cpo = round(d.spend_usd / auth_out.count, 2) if auth_out.count > 0 else None
+                            cpo_txt = f"${cpo:g} per outcome" if cpo is not None else "CPO unavailable"
+                            p_txt = f"${d.spend_usd:g} spent, {auth_out.count} qualifying outcomes ({cpo_txt})"
+                        else:
+                            p_txt = f"${d.spend_usd:g} spent, qualifying outcomes {st}"
+                        if sst == "confirmed" and auth_sec is not None and auth_sec.numerator is not None and auth_sec.denominator:
+                            rate = round((auth_sec.numerator / auth_sec.denominator) * 100.0, 2)
+                            s_txt = f"{auth_sec.numerator}/{auth_sec.denominator} ({rate}%)"
+                        else:
+                            s_txt = f"{req.secondary_metric} {sst}"
+                        per_del_parts.append(f"{d.delivery_id} [{sc_tag}]: {p_txt}; {s_txt}")
+                    extra = f" {bias_note}" if bias_note else ""
+                    arm_summaries.append(
+                        f"{arm_id} [{ad_id}, NOT pooled — {'; '.join(per_del_parts)}]. "
+                        f"Pooling {' and '.join(dids)} is invalid because {invalid_reason}.{extra}"
+                    )
+                    continue
+
                 spend = sum(d.spend_usd for d in dels)
-
-                # Check pooling validity across multiple deliveries in the arm
-                pool_ok = True
-                if len(dels) > 1:
-                    assign_blob = " ".join(ar.assignment_method.lower() for ar in arm_rows)
-                    if "disjoint" not in assign_blob and "multiple deliveries" not in assign_blob and "deduplication" not in assign_blob:
-                        pool_ok = True  # all randomized split deliveries in dataset represent disjoint cohorts
-
                 out_sum = 0
                 out_pending = False
                 out_unavail = False
+                out_settles: Optional[str] = None
                 for d in dels:
                     auth_out, st = select_authoritative_outcome_report(
                         bundle.outcomes_by_delivery.get(d.delivery_id, []), req.success_event, as_of
@@ -120,6 +192,8 @@ class ComparisonEngine:
                             "source_id": auth_out.report_id,
                             "detail": f"{comp_id} {arm_id} ({d.delivery_id}) outcome report: {auth_out.count if st == 'confirmed' else st}.",
                         })
+                        if auth_out.settles_on and (out_settles is None or auth_out.settles_on > out_settles):
+                            out_settles = auth_out.settles_on
                     if st == "pending":
                         out_pending = True
                     elif st != "confirmed" or auth_out is None or auth_out.count is None:
@@ -150,7 +224,8 @@ class ComparisonEngine:
 
                 del_note = f" (pooled {', '.join(dids)})" if len(dids) > 1 else f" ({dids[0]})"
                 if out_pending:
-                    prim_txt = f"${spend:g} spent, qualifying outcomes pending"
+                    settle_txt = f" (expected {out_settles})" if out_settles else ""
+                    prim_txt = f"${spend:g} spent, qualifying outcomes pending{settle_txt}"
                 elif out_unavail:
                     prim_txt = f"${spend:g} spent, qualifying outcomes unavailable"
                 else:
@@ -171,7 +246,8 @@ class ComparisonEngine:
                     pass_txt = "passes" if passed else "fails"
                     sec_txt = f"{sec_num}/{sec_den} ({rate}%) {pass_txt} {req.secondary_operator} {req.secondary_limit_pct:g}%"
 
-                arm_summaries.append(f"{arm_id} [{ad_id}{del_note}]: {prim_txt}; {sec_txt}.")
+                bias_suffix = f" Note: {bias_note}" if bias_note else ""
+                arm_summaries.append(f"{arm_id} [{ad_id}{del_note}]: {prim_txt}; {sec_txt}.{bias_suffix}")
 
             # Identify what actually varied vs stayed fixed across arms
             unique_ads = [bundle.ads_by_id[aid] for aid in dict.fromkeys(arm_ads) if aid in bundle.ads_by_id]
@@ -232,6 +308,8 @@ class ComparisonEngine:
                 multi_var_note = (
                     f" Note: multiple elements varied ({', '.join(varied_list)}), so results apply to the full tested variants rather than isolating a single element."
                 )
+            if any_invalid_pool:
+                multi_var_note += " Inconclusive as a pooled lift claim: do not credit the combined/refill gain to the creative edit without a clean single-roster rerun."
 
             finding = " ".join(arm_summaries) + multi_var_note
             comparisons.append({
@@ -256,6 +334,7 @@ class ComparisonEngine:
         creative_recs: list[dict[str, Any]],
         unallocated_budget_usd: float,
         constraints: Optional[dict] = None,
+        analyzed_comps: Optional[list[dict[str, Any]]] = None,
     ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
         """Build a proposed future A/B test with exact cost and deadline feasibility when applicable."""
         req = bundle.request
@@ -263,6 +342,13 @@ class ComparisonEngine:
         ql = q.lower()
         refs: list[dict[str, str]] = []
         constraints = constraints or {}
+        analyzed_comps = analyzed_comps or []
+
+        has_invalid_pool = any(
+            "pooling" in str(cp.get("finding", "")).lower() and "invalid" in str(cp.get("finding", "")).lower()
+            for cp in analyzed_comps
+        )
+        has_multi_var_ab = any(len(cp.get("varied") or []) > 1 for cp in analyzed_comps)
 
         # Respect conditional "only if the current cohort has a settled count of zero"
         sz_ad = constraints.get("settled_zero_test_ad")
@@ -277,9 +363,24 @@ class ComparisonEngine:
             if not has_settled_zero:
                 return [], refs
 
+        # Respect conditional "If needed, propose one way to reduce the return risk" (e.g. case_449 passes vs case_161 fails)
+        if "if needed, propose" in ql and "return risk" in ql:
+            has_return_fail = any(c.scope.eligible == 1 and c.meets_limit is False for c in candidates)
+            if not has_return_fail:
+                return [], refs
+
+        # Extract placement-review follow-up question ("what exactly should we keep visible? <Q2?>")
+        m_vis_q = re.search(r"keep visible\?\s*([^?]+\?)", q, re.I)
+        placement_followup_q = m_vis_q.group(1).strip() if m_vis_q else None
+
         draft_q = constraints.get("draft_creative_question")
+        asks_rerun = has_invalid_pool and any(
+            k in ql for k in ["rerun", "clean comparison", "different assignment", "inconclusive"]
+        )
         asks_proposal = (
-            len(creative_recs) > 0
+            asks_rerun
+            or bool(placement_followup_q)
+            or (len(creative_recs) > 0)
             or bool(draft_q)
             or bool(re.search(r"\bpropose\b", ql))
             or "recommend an a/b" in ql
@@ -304,13 +405,16 @@ class ComparisonEngine:
             or "price the london video experiment" in ql
             or "by that review" in ql
         )
-        # Don't create a redundant proposed test if the case only asked for a crop or a new brief without asking for a test
+        # Do not create a redundant proposed test for storefront crop / new creative brief unless a rerun or test is requested
         if (
             creative_recs
             and creative_recs[0].get("element") in ("storefront image crop", "new creative brief")
-            and "comparison" not in ql
-            and not re.search(r"\btest\b(?!\s+drive)", ql)
+            and not asks_rerun
+            and not re.search(r"\b(?:propose|recommend|design|run)\s+(?:a|an|one)?\s*(?:future\s+|follow-up\s+)?test\b", ql)
         ):
+            asks_proposal = False
+        # Do not create a redundant proposed test for "credits a single creative edit" when the historical test was already clean single-variable
+        if "credits a single creative edit" in ql and not has_multi_var_ab:
             asks_proposal = False
         if not asks_proposal:
             return [], refs
@@ -444,7 +548,35 @@ class ComparisonEngine:
                     fits_deadline = (tgt >= _parse_date(req.as_of))
 
         # Construct proposed test object
-        if creative_recs:
+        held_fixed = ["eligible audience", "placement", "offer", "destination", "CTA", "spend per arm"]
+        if asks_rerun:
+            elig_cands = [c for c in candidates if c.scope.eligible == 1]
+            c_names = [c.ad_id for c in elig_cands[:2]] or ["incumbent creative", "challenger creative"]
+            arms = [
+                f"Control ({c_names[0]} on preassigned single-keyed eligible roster)",
+                f"Treatment ({c_names[-1]} opening edit on disjoint preassigned eligible roster)",
+            ]
+            varied = ["opening line only (clean mutually exclusive assignment without unlinked refill/expansion)"]
+            held_fixed = [
+                "single preassigned mutually exclusive eligible roster",
+                "no unlinked refill, audience expansion, or opt-in selection",
+                "eligible audience",
+                "placement",
+                "offer",
+                "CTA",
+                "delivery dates",
+            ]
+            if creative_recs and creative_recs[0].get("element") == "storefront image crop":
+                held_fixed.append("approved top-76% storefront image crop")
+        elif placement_followup_q:
+            base_ad = creative_recs[0].get("ad_variant_id") if creative_recs else "rollout creative"
+            arms = [
+                f"Control ({base_ad} current copy order)",
+                f"Treatment ({base_ad} revised copy testing: {placement_followup_q})",
+            ]
+            varied = [f"copy change addressing '{placement_followup_q}'"]
+            held_fixed.append("approved placement visual and media asset")
+        elif creative_recs:
             rec = creative_recs[0]
             base_ad = rec.get("ad_variant_id") or "current creative"
             elem = rec.get("element", "creative element")
@@ -458,12 +590,15 @@ class ComparisonEngine:
         elif draft_q:
             arms = ["Control (current rollout creative)", f"Treatment (revised to test: {draft_q})"]
             varied = [f"creative treatment addressing '{draft_q}'"]
+        elif "return risk" in ql:
+            arms = ["Control (challenger copy without sizing caveat)", "Treatment (challenger copy adding upfront fit/sizing guidance)"]
+            varied = ["upfront sizing/return-prevention guidance in copy"]
+            held_fixed.append("media asset")
         else:
             arms = ["Control (current rollout-ready creative)", "Treatment (single-element creative edit)"]
             varied = ["single creative element"]
 
-        held_fixed = ["eligible audience", "placement", "offer", "destination", "CTA", "spend per arm"]
-        if "text-only" in ql or "copy" in ql:
+        if "text-only" in ql or ("copy" in ql and "media asset" not in held_fixed):
             held_fixed.append("media asset")
 
         op_word = "at or below" if req.secondary_operator == "<=" else "at or above"

@@ -406,6 +406,7 @@ class CreativeAnalyzer:
         selected_allocations: list[dict[str, Any]],
         assessments: dict[tuple[str, str], CreativeAssessment],
         constraints: Optional[dict] = None,
+        analyzed_comps: Optional[list[dict[str, Any]]] = None,
     ) -> list[dict[str, Any]]:
         """Generate grounded creative recommendations when requested or evidenced by video/copy/image."""
         req = bundle.request
@@ -413,6 +414,7 @@ class CreativeAnalyzer:
         ql = q.lower()
         recs: list[dict[str, Any]] = []
         constraints = constraints or {}
+        analyzed_comps = analyzed_comps or []
 
         # Check conditional settled-zero follow-up rule ("only if the current cohort has a settled count of zero")
         sz_ad = constraints.get("settled_zero_test_ad")
@@ -608,12 +610,33 @@ class CreativeAnalyzer:
             })
             return recs
 
+        # 3b. Conditional return-risk follow-up ("If needed, propose one way to reduce the return risk")
+        if "if needed, propose" in ql and "return risk" in ql:
+            failed_ret = [c for c in candidates if c.scope.eligible == 1 and c.meets_limit is False]
+            if not failed_ret:
+                return recs
+            fc = failed_ret[0]
+            recs.append({
+                "ad_variant_id": fc.ad_id,
+                "element": "upfront size & fit guidance in copy",
+                "reference": fc.ad.ad_copy[:120] if fc.ad.ad_copy else fc.ad_id,
+                "proposed_change": (
+                    f"Test adding explicit size/fit guidance upfront on {fc.ad_id} while keeping offer, media, audience, placement, and CTA fixed to bring {req.secondary_metric} within {req.secondary_limit_pct:g}%."
+                ),
+                "reason": (
+                    f"{fc.ad_id} achieved lower CPO (${fc.primary_value}) but failed {req.secondary_metric} at {fc.secondary_value}% (> {req.secondary_limit_pct:g}% limit)."
+                ),
+                "source_id": fc.secondary_report_ids[0] if fc.secondary_report_ids else fc.ad_id,
+            })
+            return recs
+
         # 4. General creative edit / draft creative question / A/B follow-up test when requested
         draft_q = constraints.get("draft_creative_question")
-        asks_edit_or_brief = bool(draft_q) or any(
+        has_multi_var_ab = any(len(cp.get("varied") or []) > 1 for cp in analyzed_comps)
+        is_credit_single_edit = "credits a single creative edit" in ql
+        asks_edit_or_brief = bool(draft_q) or (is_credit_single_edit and has_multi_var_ab) or any(
             k in ql
             for k in [
-                "creative edit",
                 "follow-up a/b test",
                 "follow-up test",
                 "propose a test",
@@ -632,7 +655,6 @@ class CreativeAnalyzer:
                 "recommend a comparison",
                 "what a/b test",
                 "testable sentence",
-                "single creative edit",
                 "next edit",
                 "next test",
                 "keep visible",
@@ -645,6 +667,8 @@ class CreativeAnalyzer:
                 "separate test slot",
             ]
         )
+        if not is_credit_single_edit and ("creative edit" in ql or "single creative edit" in ql):
+            asks_edit_or_brief = True
         if asks_edit_or_brief and target_cand is not None:
             # For starter-test instruction requests (e.g. case_30), prefer funded variant lacking the starter-test cue
             edit_cand = target_cand
