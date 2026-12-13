@@ -93,10 +93,11 @@ def validate_output_csv(
 
         # Validate scope eligibility, caps, secondary compliance
         bundle = filter_bundle_by_cutoff(repo.get_raw_case_bundle(req))
-        cands, _ = compute_all_candidates(bundle)
+        cands, constraints = compute_all_candidates(bundle)
         cand_map = {(c.scope_id, c.ad_id): c for c in cands}
         scope_map = {s.scope_id: s for s in bundle.scopes}
         scope_spent: dict[str, float] = {}
+        ad_spent: dict[str, float] = {}
 
         for a in allocs:
             ad_id = a.get("ad_variant_id")
@@ -116,11 +117,20 @@ def validate_output_csv(
                 if cand.effective_ad_cap_usd is not None and amt > cand.effective_ad_cap_usd + 1e-6:
                     errors.append(f"{cid}: ad limit exceeded ({amt} > {cand.effective_ad_cap_usd}) for {ad_id} in {sc_id}")
             scope_spent[sc_id] = scope_spent.get(sc_id, 0.0) + amt
+            if ad_id:
+                ad_spent[ad_id] = ad_spent.get(ad_id, 0.0) + amt
 
         for sc_id, spent in scope_spent.items():
             sc = scope_map.get(sc_id)
             if sc and sc.max_spend_usd is not None and spent > sc.max_spend_usd + 1e-6:
                 errors.append(f"{cid}: scope cap exceeded ({spent} > {sc.max_spend_usd}) in {sc_id}")
+
+        for scap in constraints.get("shared_caps") or []:
+            tot_shared = sum(ad_spent.get(aid, 0.0) for aid in scap["ads"])
+            if tot_shared > float(scap["cap_usd"]) + 1e-6:
+                errors.append(
+                    f"{cid}: shared cap exceeded ({tot_shared} > {scap['cap_usd']}) across {scap['ads']}"
+                )
 
         if not (row.get("rationale") or "").strip():
             errors.append(f"{cid}: empty rationale")

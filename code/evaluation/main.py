@@ -11,6 +11,7 @@ import argparse
 import csv
 import json
 import math
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -279,21 +280,66 @@ def evaluate_scored_run(
         if analyzed_ids & excluded_set:
             rs_errs.append("Analyzed comparison violates as_of cutoff")
 
-        for cp in comps:
-            if cp.get("status") == "proposed":
-                if not cp.get("arms") or not cp.get("varied") or not cp.get("held_fixed") or not cp.get("decision_rule"):
-                    rs_errs.append("Incomplete proposed test fields")
-                if constraints.get("settled_zero_test_ad"):
-                    sz_ad = constraints["settled_zero_test_ad"]
-                    has_sz = any(
-                        c.ad_id == sz_ad and c.scope.eligible == 1 and c.outcome_status == "confirmed" and c.qualifying_outcomes == 0
-                        for c in cands
-                    )
-                    if not has_sz:
-                        rs_errs.append(f"Proposed test generated even though {sz_ad} cohort is not settled at 0")
+        proposed_list = [cp for cp in comps if cp.get("status") == "proposed"]
+        for cp in proposed_list:
+            if not cp.get("arms") or not cp.get("varied") or not cp.get("held_fixed") or not cp.get("decision_rule"):
+                rs_errs.append("Incomplete proposed test fields")
+            if constraints.get("settled_zero_test_ad"):
+                sz_ad = constraints["settled_zero_test_ad"]
+                has_sz = any(
+                    c.ad_id == sz_ad and c.scope.eligible == 1 and c.outcome_status == "confirmed" and c.qualifying_outcomes == 0
+                    for c in cands
+                )
+                if not has_sz:
+                    rs_errs.append(f"Proposed test generated even though {sz_ad} cohort is not settled at 0")
+
+        ql = req.question.lower()
+        needs_proposed = (
+            bool(constraints.get("draft_creative_question"))
+            or any(
+                k in ql
+                for k in [
+                    "recommend a comparison",
+                    "recommend a test",
+                    "recommend an a/b",
+                    "a/b design",
+                    "separate test slot",
+                    "opening test",
+                    "opening-copy test",
+                    "test that surfaces",
+                    "price the london video experiment",
+                ]
+            )
+        ) and not constraints.get("settled_zero_test_ad")
+        if needs_proposed and not proposed_list:
+            rs_errs.append("Missing required proposed A/B comparison for test/slot request")
+
+        active_lim_text = " ".join(
+            act.reason
+            for lims in bundle.ad_limits_by_scope_ad.values()
+            for act in [select_active_ad_limit(lims, req.as_of)]
+            if act is not None
+        )
+        has_test_price = bool(
+            re.search(r"(?:per|for each)\s*(?:proposed test\s*)?arm|media floor is \$|standard costs \$", req.question + " " + active_lim_text, re.I)
+        )
+        has_test_schedule = "compute the result date" in active_lim_text.lower() or "per arm per day" in active_lim_text.lower() or "per arm each day" in active_lim_text.lower()
+        if proposed_list and has_test_price:
+            p0 = proposed_list[0]
+            if "estimated_cost_usd" not in p0 or "available_for_test_usd" not in p0 or "fits_budget" not in p0:
+                rs_errs.append("Proposed test missing required budget feasibility fields")
+            elif abs(float(p0["available_for_test_usd"]) - unalloc) > 0.01:
+                rs_errs.append(f"available_for_test_usd {p0['available_for_test_usd']} != unallocated {unalloc}")
+        if proposed_list and has_test_schedule and "fits_deadline" not in proposed_list[0]:
+            rs_errs.append("Proposed test missing fits_deadline for scheduled test slot")
 
         # Creative recommendation grounding checks
-        for crec in parsed["creative_recommendations_json"]:
+        crec_list = parsed["creative_recommendations_json"]
+        if ("brief for one new" in ql or "new still-image" in ql) and (
+            not crec_list or crec_list[0].get("ad_variant_id") is not None
+        ):
+            rs_errs.append("New creative brief must use ad_variant_id=null")
+        for crec in crec_list:
             if not crec.get("element") or not crec.get("proposed_change"):
                 rs_errs.append("Creative recommendation missing element or proposed_change")
             src = crec.get("source_id")
@@ -309,6 +355,7 @@ def evaluate_scored_run(
             dc_errs.append(f"Negative unallocated_budget_usd {unalloc}")
 
         scope_spent: dict[str, float] = {}
+        ad_spent: dict[str, float] = {}
         for a in allocs:
             ad_id = a.get("ad_variant_id")
             sc_id = (a.get("scope") or {}).get("scope_id")
@@ -335,11 +382,18 @@ def evaluate_scored_run(
                 if req.objective == "net_value" and cand.primary_value is not None and cand.primary_value <= 0:
                     dc_errs.append(f"Non-positive net value funded: {cand.primary_value}")
             scope_spent[sc_id] = scope_spent.get(sc_id, 0.0) + amt
+            if ad_id:
+                ad_spent[ad_id] = ad_spent.get(ad_id, 0.0) + amt
 
         for sc_id, spent in scope_spent.items():
             sc = scope_map.get(sc_id)
             if sc and sc.max_spend_usd is not None and spent > sc.max_spend_usd + 1e-6:
                 dc_errs.append(f"Scope cap exceeded in {sc_id}: {spent} > {sc.max_spend_usd}")
+
+        for scap in constraints.get("shared_caps") or []:
+            tot_shared = sum(ad_spent.get(aid, 0.0) for aid in scap["ads"])
+            if tot_shared > float(scap["cap_usd"]) + 1e-6:
+                dc_errs.append(f"Shared cap exceeded across {scap['ads']}: {tot_shared} > {scap['cap_usd']}")
 
         ev_ok = len(ev_errs) == 0
         rs_ok = len(rs_errs) == 0

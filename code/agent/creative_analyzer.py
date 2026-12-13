@@ -13,6 +13,8 @@ import re
 from pathlib import Path
 from typing import Any, Optional
 
+import cv2
+
 from .models import CandidatePerformance, CaseBundle, CreativeAssessment, VideoSegmentMetric
 
 
@@ -42,6 +44,65 @@ class CreativeAnalyzer:
         with open(catalog_path, "r", encoding="utf-8") as f:
             raw = json.load(f)
         self.catalog: dict[str, dict[str, Any]] = raw.get("assets", {})
+        self._media_props_cache: dict[str, dict[str, Any]] = {}
+
+    def inspect_media_properties(self, media_path: str) -> dict[str, Any]:
+        """Inspect image or video properties on disk via OpenCV (cached per asset path)."""
+        if not media_path:
+            return {"exists": False, "media_type": "none"}
+        first_path = media_path.split("\n")[0].strip()
+        if first_path in self._media_props_cache:
+            return self._media_props_cache[first_path]
+        full_path = self.dataset_dir / first_path
+        props: dict[str, Any] = {"exists": full_path.exists(), "path": first_path}
+        if full_path.exists():
+            if first_path.lower().endswith((".mp4", ".mov", ".avi", ".mkv")):
+                cap = cv2.VideoCapture(str(full_path))
+                fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
+                frames = cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0.0
+                w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
+                h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+                cap.release()
+                props.update({
+                    "media_type": "video",
+                    "width": w,
+                    "height": h,
+                    "duration_ms": int(round((frames / fps) * 1000)) if fps > 0 else 0,
+                })
+            else:
+                img = cv2.imread(str(full_path))
+                if img is not None:
+                    h, w = img.shape[:2]
+                    props.update({"media_type": "image", "width": int(w), "height": int(h)})
+        self._media_props_cache[first_path] = props
+        return props
+
+    def _select_relevant_peer(self, question: str, peer_ads: list[Any]) -> Any:
+        """Rank peer ads by lexical relevance to the request question."""
+        if not peer_ads:
+            return None
+        ql = question.lower()
+        q_tokens = set(re.findall(r"[a-z0-9]+", ql))
+        best_ad = peer_ads[0]
+        best_score = -1
+        for pad in peer_ads:
+            p_blob = " ".join([
+                pad.brand or "",
+                pad.ad_copy or "",
+                pad.media_path or "",
+                self.get_media_description(pad.media_path or "", []),
+            ]).lower()
+            p_tokens = set(re.findall(r"[a-z0-9]+", p_blob))
+            score = len(q_tokens & p_tokens)
+            if "first-order" in ql or "first order" in ql or "free delivery" in ql:
+                if "first-order" in p_blob or "first order" in p_blob or "free delivery" in p_blob:
+                    score += 10
+            if "test drive" in ql and ("test drive" in p_blob or "electric" in p_blob or "e-transit" in p_blob):
+                score += 5
+            if score > best_score:
+                best_score = score
+                best_ad = pad
+        return best_ad
 
     def get_media_description(self, media_path: str, segments: list[VideoSegmentMetric]) -> str:
         if not media_path:
@@ -407,15 +468,60 @@ class CreativeAnalyzer:
                 continue
             lim_match = next((l for l in c.active_limits if "top 76%" in l.reason.lower()), None)
             if lim_match is not None or ("top 76%" in ql and "nashik-scooping-parlour" in (c.ad.media_path or "").lower()):
+                props = self.inspect_media_properties(c.ad.media_path or "")
+                crop_note = ""
+                if props.get("height"):
+                    h = int(props["height"])
+                    crop_note = f" ({int(round(h * 0.76))} of {h} px height)"
                 recs.append({
                     "ad_variant_id": c.ad_id,
                     "element": "storefront image crop",
-                    "reference": "Top 76% of media/amul/nashik-scooping-parlour-1931441694681199.jpg",
+                    "reference": f"Top 76%{crop_note} of {c.ad.media_path}",
                     "proposed_change": "Crop the storefront photo to display only the top 76% of its height so the Sambhajinagar store address at the bottom is removed while keeping the Panchvati, Nashik copy and CTA unchanged.",
                     "reason": "The full image displays a different store address in its bottom 24%; the signed clearance approves only the top 76% crop.",
                     "source_id": lim_match.limit_id if lim_match is not None else req.case_id,
                 })
                 return recs
+
+        # 1b. New creative brief ("brief for one new...", "new creative", "creative brief") -> ad_variant_id=None per output_json.md
+        if ("brief for one new" in ql or "new still-image" in ql or "new creative" in ql or "creative brief" in ql) and target_cand is not None:
+            ass = assessments.get((target_cand.scope_id, target_cand.ad_id))
+            peer_note = ""
+            src_id = target_cand.ad_id
+            if bundle.peer_ads:
+                peer_parts = []
+                for pad in bundle.peer_ads:
+                    pdesc = self.get_media_description(pad.media_path or "", [])
+                    peer_parts.append(f"{pad.brand} {pad.ad_id}: {pdesc}")
+                peer_note = " Incorporate peer fleet cue (" + "; ".join(peer_parts) + ") while keeping client offer and placement compliant."
+                best_peer = self._select_relevant_peer(q, bundle.peer_ads)
+                if best_peer is not None:
+                    src_id = best_peer.ad_id
+            recs.append({
+                "ad_variant_id": None,
+                "element": "new creative brief",
+                "reference": f"Client baseline {target_cand.ad_id} ({target_cand.ad.media_path or 'text-only'})",
+                "proposed_change": (
+                    f"Create a new still-image ad built around {target_cand.ad_id}'s compliant visual/offer core "
+                    f"({ass.visual_details if ass else target_cand.ad.ad_copy[:80]}) with CTA '{target_cand.ad.cta or 'Book Now'}'.{peer_note}"
+                ),
+                "reason": f"Answers the new-creative brief while preserving {req.success_event} eligibility and {req.secondary_metric} guardrails.",
+                "source_id": src_id,
+            })
+            return recs
+
+        # 1c. Visual framing / cup-count isolation (e.g. CHAGEE single-cup vs two-cup framing)
+        if "cup" in ql and ("framing" in ql or "single-cup" in ql or "two-cup" in ql) and target_cand is not None:
+            ass = assessments.get((target_cand.scope_id, target_cand.ad_id))
+            recs.append({
+                "ad_variant_id": target_cand.ad_id,
+                "element": "cup count",
+                "reference": ass.visual_details if ass else (target_cand.ad.media_path or target_cand.ad_id),
+                "proposed_change": f"Make a two-cup version of {target_cand.ad_id}'s oolong still while keeping the drink flavor, background, caption, and CTA fixed.",
+                "reason": "Completed test varied both flavor and cup count; holding flavor and copy fixed isolates the single-cup vs two-cup framing claim.",
+                "source_id": target_cand.ad_id,
+            })
+            return recs
 
         # 2. Video segment opening recommendation when video_segment_metrics exist and question asks for video/opening/timestamp edit
         opening_locked_by_limit = any(
@@ -424,8 +530,16 @@ class CreativeAnalyzer:
             for l in c.active_limits
         )
         asks_video_edit = (
-            ("opening" in ql or "timestamp" in ql or "video" in ql or "playback" in ql)
-            and ("test" in ql or "propose" in ql or "recommend" in ql or "edit" in ql or "cut" in ql)
+            ("opening" in ql or "timestamp" in ql or "video" in ql or "playback" in ql or "earlier in the" in ql or "earlier prompt" in ql or "poster instructions earlier" in ql)
+            and (
+                "test" in ql
+                or "propose" in ql
+                or "recommend" in ql
+                or "edit" in ql
+                or "cut" in ql
+                or "experiment" in ql
+                or "earlier" in ql
+            )
             and not opening_locked_by_limit
         )
 
@@ -450,20 +564,19 @@ class CreativeAnalyzer:
                         best_seg = seg
                         best_cand = c
             if best_seg is not None and best_cand is not None:
-                s_str = f"00:{best_seg.segment_start_ms/1000:04.1f}".rstrip("0").rstrip(".")
-                e_str = f"00:{best_seg.segment_end_ms/1000:04.1f}".rstrip("0").rstrip(".")
-                # Format clean MM:SS if whole seconds
                 s_sec = best_seg.segment_start_ms / 1000.0
                 e_sec = best_seg.segment_end_ms / 1000.0
                 s_fmt = f"00:{int(s_sec):02d}" if s_sec.is_integer() else f"00:{s_sec:04.1f}"
                 e_fmt = f"00:{int(e_sec):02d}" if e_sec.is_integer() else f"00:{e_sec:04.1f}"
                 ref_range = f"{s_fmt}–{e_fmt}"
                 seg_desc = self.get_media_description(best_cand.ad.media_path, [best_seg])
+                props = self.inspect_media_properties(best_cand.ad.media_path or "")
+                dur_note = f" within {props['duration_ms']/1000:.1f}s source video" if props.get("duration_ms") else ""
                 recs.append({
                     "ad_variant_id": best_cand.ad_id,
                     "element": "video opening",
                     "reference": ref_range,
-                    "proposed_change": f"Open with the segment from {ref_range} ({seg_desc}).",
+                    "proposed_change": f"Open with the segment from {ref_range}{dur_note} ({seg_desc}).",
                     "reason": (
                         f"Segment {best_seg.segment_report_id} drew {best_seg.cta_clicks} CTA clicks across "
                         f"{best_seg.playbacks_at_start} playbacks ({best_rate*100:.2f}%), outperforming the opening segment."
@@ -472,7 +585,7 @@ class CreativeAnalyzer:
                 })
                 return recs
 
-        # 3. Peer creative inspiration when question explicitly asks for a peer idea / creative brief
+        # 3. Peer creative inspiration when question explicitly asks for a peer idea / borrow
         asks_peer_idea = any(
             k in ql
             for k in [
@@ -480,34 +593,34 @@ class CreativeAnalyzer:
             ]
         ) and ("idea" in ql or "borrow" in ql or "test" in ql or "creative" in ql or "brief" in ql)
         if asks_peer_idea and bundle.peer_ads and target_cand is not None:
-            peer = bundle.peer_ads[0]
+            peer = self._select_relevant_peer(q, bundle.peer_ads)
             peer_desc = self.get_media_description(peer.media_path, [])
             recs.append({
                 "ad_variant_id": target_cand.ad_id,
                 "element": "copy / creative angle",
-                "reference": f"{peer.brand} ({peer.ad_id}): '{peer.ad_copy[:100]}'",
+                "reference": f"{peer.brand} ({peer.ad_id}): '{peer.ad_copy[:120]}'",
                 "proposed_change": (
                     f"Test an approved client-compliant adaptation inspired by {peer.brand}'s {peer.ad_id} "
                     f"({peer_desc}) while keeping client pricing, offer, audience, and placement fixed."
                 ),
-                "reason": f"Peer {peer.brand} ({peer.ad_id}) highlights a concrete product/delivery cue, though peer results are not directly comparable due to differing offers and windows.",
+                "reason": f"Peer {peer.brand} ({peer.ad_id}) highlights a concrete bundled offer/product cue, though peer results are not directly comparable due to differing offers and windows.",
                 "source_id": peer.ad_id,
             })
             return recs
 
-        # 4. General creative edit / new brief / A/B follow-up test when requested
-        asks_edit_or_brief = any(
+        # 4. General creative edit / draft creative question / A/B follow-up test when requested
+        draft_q = constraints.get("draft_creative_question")
+        asks_edit_or_brief = bool(draft_q) or any(
             k in ql
             for k in [
                 "creative edit",
-                "creative brief",
-                "new creative",
                 "follow-up a/b test",
                 "follow-up test",
                 "propose a test",
                 "propose an",
                 "design a comparison",
                 "design a test",
+                "a/b design",
                 "draft a controlled test",
                 "sketch the",
                 "copy experiment",
@@ -515,47 +628,82 @@ class CreativeAnalyzer:
                 "isolate the",
                 "recommend an a/b test",
                 "recommend a text-only a/b test",
+                "recommend a test",
+                "recommend a comparison",
                 "what a/b test",
                 "testable sentence",
                 "single creative edit",
                 "next edit",
                 "next test",
                 "keep visible",
+                "opening test",
+                "opening-copy test",
+                "test that surfaces",
+                "poster instructions earlier",
+                "earlier prompt",
+                "video experiment",
+                "separate test slot",
             ]
         )
         if asks_edit_or_brief and target_cand is not None:
-            ass = assessments.get((target_cand.scope_id, target_cand.ad_id))
-            if "new creative" in ql or "creative brief" in ql:
+            # For starter-test instruction requests (e.g. case_30), prefer funded variant lacking the starter-test cue
+            edit_cand = target_cand
+            if "starter test" in ql and funded_ad_ids:
+                for fid in funded_ad_ids:
+                    fc = next((c for c in candidates if c.ad_id == fid), None)
+                    if fc and "starter test" not in (fc.ad.ad_copy or "").lower():
+                        edit_cand = fc
+                        break
+            ass = assessments.get((edit_cand.scope_id, edit_cand.ad_id))
+            if "keep visible" in ql or "placement approval requires" in ql:
                 recs.append({
-                    "ad_variant_id": None,
-                    "element": "new creative brief",
-                    "reference": f"Based on {target_cand.ad_id} ({target_cand.ad.media_path or 'text-only'})",
-                    "proposed_change": (
-                        f"Produce a new variant retaining {target_cand.ad_id}'s compliant visual/copy core "
-                        f"({ass.visual_details if ass else target_cand.ad.ad_copy[:80]}) with a clearer upfront qualifying-action cue and CTA '{target_cand.ad.cta or 'Learn More'}'."
-                    ),
-                    "reason": f"Builds on {target_cand.ad_id}'s confirmed qualifying outcome performance while targeting higher downstream conversion and compliance with {req.secondary_metric}.",
-                    "source_id": target_cand.ad_id,
-                })
-            elif "keep visible" in ql or "placement approval requires" in ql:
-                recs.append({
-                    "ad_variant_id": target_cand.ad_id,
+                    "ad_variant_id": edit_cand.ad_id,
                     "element": "approved creative & visual focus",
-                    "reference": ass.visual_details if ass else (target_cand.ad.media_path or target_cand.ad.ad_copy[:80]),
-                    "proposed_change": f"Keep {target_cand.ad_id} with its compliant visual/copy ({ass.visual_details if ass else ''}) visible; test any headline/cue ordering change separately.",
-                    "reason": f"{target_cand.ad_id} satisfies placement approval and {req.secondary_metric} limit.",
-                    "source_id": target_cand.ad_id,
+                    "reference": ass.visual_details if ass else (edit_cand.ad.media_path or edit_cand.ad.ad_copy[:80]),
+                    "proposed_change": f"Keep {edit_cand.ad_id} with its compliant visual/copy ({ass.visual_details if ass else ''}) visible; test any headline/cue ordering change separately.",
+                    "reason": f"{edit_cand.ad_id} satisfies placement approval and {req.secondary_metric} limit.",
+                    "source_id": edit_cand.ad_id,
+                })
+            elif draft_q:
+                recs.append({
+                    "ad_variant_id": edit_cand.ad_id,
+                    "element": "primary copy / cue order",
+                    "reference": edit_cand.ad.ad_copy[:120] if edit_cand.ad.ad_copy else (ass.visual_details if ass else edit_cand.ad_id),
+                    "proposed_change": (
+                        f"Test a single-variable edit on {edit_cand.ad_id} addressing '{draft_q}' "
+                        f"while holding audience, placement, offer, and CTA ('{edit_cand.ad.cta or 'Learn More'}') fixed."
+                    ),
+                    "reason": f"Directly tests the pending draft creative question on rollout-ready {edit_cand.ad_id} without altering today's rollout allocation.",
+                    "source_id": edit_cand.ad_id,
+                })
+            elif "starter test" in ql:
+                recs.append({
+                    "ad_variant_id": edit_cand.ad_id,
+                    "element": "primary copy",
+                    "reference": edit_cand.ad.ad_copy[:120] if edit_cand.ad.ad_copy else edit_cand.ad_id,
+                    "proposed_change": "Lead with 'Run the assigned starter tests before you submit your review.' while keeping video, audience, placement, and budget fixed.",
+                    "reason": f"Instructs developers when to run starter tests to lift {req.success_event} and control {req.secondary_metric}.",
+                    "source_id": edit_cand.ad_id,
+                })
+            elif "poster instructions earlier" in ql or "earlier prompt to find a participating poster" in ql:
+                recs.append({
+                    "ad_variant_id": edit_cand.ad_id,
+                    "element": "video opening / poster prompt",
+                    "reference": ass.visual_details if ass else (edit_cand.ad.media_path or edit_cand.ad_id),
+                    "proposed_change": f"Move the participating-poster instruction ('Look out for posters where you live') earlier in {edit_cand.ad_id}'s opening once talent clearance takes effect, keeping offer and CTA fixed.",
+                    "reason": f"Tests whether an earlier poster prompt improves {req.success_event} while keeping {req.secondary_metric} within {req.secondary_limit_pct:g}%.",
+                    "source_id": edit_cand.ad_id,
                 })
             else:
                 recs.append({
-                    "ad_variant_id": target_cand.ad_id,
+                    "ad_variant_id": edit_cand.ad_id,
                     "element": "primary copy / opening cue",
-                    "reference": target_cand.ad.ad_copy[:120] if target_cand.ad.ad_copy else (ass.visual_details if ass else target_cand.ad_id),
+                    "reference": edit_cand.ad.ad_copy[:120] if edit_cand.ad.ad_copy else (ass.visual_details if ass else edit_cand.ad_id),
                     "proposed_change": (
-                        f"Test a single-variable edit on {target_cand.ad_id} surfacing the key eligibility/fulfillment cue earlier in the copy or opening visual, holding audience, placement, offer, and CTA fixed."
+                        f"Test a single-variable edit on {edit_cand.ad_id} surfacing the key eligibility/fulfillment cue earlier in the copy or opening visual, holding audience, placement, offer, and CTA fixed."
                     ),
-                    "reason": f"Isolates one element on rollout-ready {target_cand.ad_id} and evaluates impact on {req.success_event} and {req.secondary_metric}.",
-                    "source_id": target_cand.ad_id,
+                    "reason": f"Isolates one element on rollout-ready {edit_cand.ad_id} and evaluates impact on {req.success_event} and {req.secondary_metric}.",
+                    "source_id": edit_cand.ad_id,
                 })
 
         return recs

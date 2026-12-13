@@ -222,8 +222,8 @@ class CampaignPlanner:
         else:
             parts.append(f"Leave the full ${unallocated} budget unallocated at cutoff {req.as_of}.")
 
-        if constraints.get("fixed_bundle_options") and opt_notes:
-            parts.append(opt_notes[0])
+        if (constraints.get("fixed_bundle_options") or constraints.get("shared_caps")) and opt_notes:
+            parts.extend(opt_notes)
 
         # Summarize funded options and key rejections
         funded_keys = {(a["scope"]["scope_id"], a["ad_variant_id"]) for a in allocations}

@@ -375,6 +375,30 @@ def parse_request_constraints(req: MarketingRequest, active_limits: list[AdLimit
                 "per_market_cap_pct": per_market_cap_pct,
             }
 
+    # 9. Shared spend caps across multiple ads in question text (e.g. "The shared cap covers ad_135 and ad_136 together...")
+    shared_caps: list[dict] = []
+    m_sc_ads = re.search(r"the shared cap covers ([^.]+?) together\.", ql)
+    if m_sc_ads:
+        covered_ads = re.findall(r"\bad_\d+\b", m_sc_ads.group(1))
+        cap_entries = re.findall(
+            r"shared cap published and effective on (\d{4}-\d{2}-\d{2})\s+(?:was|is)\s+\$(\d+(?:\.\d+)?)",
+            ql,
+        )
+        eligible_caps = [(dt, float(amt)) for dt, amt in cap_entries if dt <= req.as_of]
+        if covered_ads and eligible_caps:
+            eff_dt, eff_cap = max(eligible_caps, key=lambda x: x[0])
+            shared_caps.append({
+                "ads": list(dict.fromkeys(covered_ads)),
+                "cap_usd": eff_cap,
+                "effective_on": eff_dt,
+            })
+
+    # 10. Draft creative question quoted in request text
+    draft_creative_question: Optional[str] = None
+    m_dq = re.search(r"draft creative question is\s+[‘'\"]([^’'\"]+)[’'\"]", q, re.I)
+    if m_dq:
+        draft_creative_question = m_dq.group(1).strip()
+
     return {
         "min_confirmed_outcomes": min_confirmed_outcomes,
         "is_full_block": is_full_block,
@@ -387,4 +411,6 @@ def parse_request_constraints(req: MarketingRequest, active_limits: list[AdLimit
         "settled_zero_test_ad": settled_zero_test_ad,
         "unresolved_cohort_audit": unresolved_cohort_audit,
         "fixed_bundle_options": fixed_bundle_options,
+        "shared_caps": shared_caps,
+        "draft_creative_question": draft_creative_question,
     }

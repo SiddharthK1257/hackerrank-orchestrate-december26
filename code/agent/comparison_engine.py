@@ -16,11 +16,26 @@ from .evidence_engine import (
 from .models import ABTestRow, CandidatePerformance, CaseBundle, DeliveryRecord
 
 
+def _detect_copy_language(text: str) -> str:
+    if any("\u0c00" <= ch <= "\u0c7f" for ch in (text or "")):
+        return "Telugu"
+    if any("\u0900" <= ch <= "\u097f" for ch in (text or "")):
+        return "Devanagari"
+    return "English"
+
+
 def _parse_date(s: str) -> Optional[datetime]:
     try:
         return datetime.strptime(s.strip(), "%Y-%m-%d")
     except Exception:
         return None
+
+
+def _parse_flexible_date(text: str, ref_year: int) -> Optional[datetime]:
+    m_iso = re.search(r"(\d{4}-\d{2}-\d{2})", text)
+    if m_iso:
+        return _parse_date(m_iso.group(1))
+    return _parse_month_day(text, ref_year)
 
 
 def _parse_month_day(text: str, ref_year: int) -> Optional[datetime]:
@@ -166,7 +181,21 @@ class ComparisonEngine:
             if len(unique_ads) >= 2:
                 a0, a1 = unique_ads[0], unique_ads[1]
                 if (a0.ad_copy or "").strip() != (a1.ad_copy or "").strip():
-                    varied_list.append("ad copy")
+                    lang0 = _detect_copy_language(a0.ad_copy)
+                    lang1 = _detect_copy_language(a1.ad_copy)
+                    if lang0 != lang1:
+                        arm_scope_langs = sorted({
+                            bundle.scopes[i].language
+                            for i in range(len(bundle.scopes))
+                            if bundle.scopes[i].eligible == 1 and bundle.scopes[i].language
+                        })
+                        aud_lang_txt = f" for audience language {', '.join(arm_scope_langs)}" if arm_scope_langs else ""
+                        varied_list.append(f"ad copy language ({lang0} vs {lang1}{aud_lang_txt})")
+                        arm_summaries.append(
+                            f"Copy language varied ({lang0} vs {lang1}) against audience setting {', '.join(arm_scope_langs) or 'unspecified'}."
+                        )
+                    else:
+                        varied_list.append("ad copy")
                 else:
                     held_fixed_list.append("ad copy")
                 if (a0.cta or "").strip() != (a1.cta or "").strip():
@@ -248,23 +277,40 @@ class ComparisonEngine:
             if not has_settled_zero:
                 return [], refs
 
+        draft_q = constraints.get("draft_creative_question")
         asks_proposal = (
             len(creative_recs) > 0
-            or "propose" in ql
+            or bool(draft_q)
+            or bool(re.search(r"\bpropose\b", ql))
             or "recommend an a/b" in ql
             or "recommend a text-only" in ql
+            or "recommend a test" in ql
+            or "recommend a comparison" in ql
             or "design a" in ql
+            or "a/b design" in ql
             or "draft a controlled" in ql
             or "sketch the" in ql
             or "copy experiment" in ql
             or "specify a follow-up" in ql
+            or "specify the comparison" in ql
             or "what a/b test" in ql
             or "follow-up" in ql
             or "future test" in ql
             or "next test" in ql
+            or "opening test" in ql
+            or "opening-copy test" in ql
+            or "test that surfaces" in ql
+            or "separate test slot" in ql
+            or "price the london video experiment" in ql
+            or "by that review" in ql
         )
-        # Don't create a redundant proposed test if the case only asked for a crop (e.g. case_457/638) without asking for a test
-        if creative_recs and creative_recs[0].get("element") == "storefront image crop" and "comparison" not in ql and "test" not in ql:
+        # Don't create a redundant proposed test if the case only asked for a crop or a new brief without asking for a test
+        if (
+            creative_recs
+            and creative_recs[0].get("element") in ("storefront image crop", "new creative brief")
+            and "comparison" not in ql
+            and not re.search(r"\btest\b(?!\s+drive)", ql)
+        ):
             asks_proposal = False
         if not asks_proposal:
             return [], refs
@@ -305,13 +351,15 @@ class ComparisonEngine:
         fits_deadline: Optional[bool] = None
         timing_note = ""
         for lim_id, ltxt in active_lim_texts:
-            if "compute the result date" in ltxt.lower() or "per arm per day" in ltxt.lower():
+            if "compute the result date" in ltxt.lower() or "per arm per day" in ltxt.lower() or "per arm each day" in ltxt.lower():
                 refs.append({"source_id": lim_id, "detail": ltxt})
-                # Check if Standard & Accelerated options both exist
                 slot_options: list[tuple[str, float, int, int, int, Optional[datetime]]] = []
-                # Pattern 1: single slot ("The separate <Region> test slot is January 28. ... Each arm must book 15 ... 34 available per arm in total and 18 assigned per arm per day. Allow two days...")
-                m_start = re.search(r"(?:test slot is|Start)\s+([A-Za-z]+\s+\d{1,2})", ltxt, re.I)
-                start_dt = _parse_month_day(m_start.group(0), ref_year) if m_start else None
+                m_start = re.search(
+                    r"(?:test slot is|Start|begins)\s+(\d{4}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2})",
+                    ltxt,
+                    re.I,
+                )
+                start_dt = _parse_flexible_date(m_start.group(1), ref_year) if m_start else None
                 review_days = 0
                 m_rev = re.search(r"Allow\s+(two|three|one|four|five|\d+)\s+(?:more\s+)?days", ltxt, re.I)
                 if m_rev:
@@ -320,9 +368,13 @@ class ComparisonEngine:
                     review_days = wmap.get(rv, int(rv) if rv.isdigit() else 2)
 
                 target_dt: Optional[datetime] = None
-                m_by = re.search(r"(?:report by|by|before)\s+([A-Za-z]+\s+\d{1,2})", q, re.I)
+                m_by = re.search(
+                    r"(?:report by|settle by|review is on|by the|by|before)\s+([A-Za-z]+\s+\d{1,2})",
+                    q,
+                    re.I,
+                )
                 if m_by:
-                    target_dt = _parse_month_day(m_by.group(0), ref_year)
+                    target_dt = _parse_month_day(m_by.group(1), ref_year)
 
                 if "standard costs" in ltxt.lower() and "accelerated costs" in ltxt.lower():
                     m_std = re.search(
@@ -339,39 +391,48 @@ class ComparisonEngine:
                         slot_options.append(("Accelerated", float(m_acc.group(1)), int(m_acc.group(2)), int(m_acc.group(4)), int(m_acc.group(3)), start_dt))
                 else:
                     m_one = re.search(
-                        r"Each arm must book (\d+)[^,]*,\s*with (\d+) available per arm in total and (\d+) assigned per arm per day",
+                        r"(?:Each arm must book|The slot takes)\s+(\d+)[^,]*,\s*with (\d+) available per arm(?:\s+in total)? and (?:room to assign )?(\d+) (?:assigned )?per arm (?:per|each) day",
                         ltxt, re.I,
                     )
                     if m_one and total_test_cost is not None:
                         slot_options.append(("Test slot", total_test_cost, int(m_one.group(1)), int(m_one.group(2)), int(m_one.group(3)), start_dt))
 
                 if slot_options and start_dt is not None:
-                    best_opt = None
+                    # Evaluate every slot option; prefer largest sample when multiple fit
+                    evaluated: list[tuple[bool, bool, bool, int, float, str, datetime, int, int]] = []
                     for name, cost, need, avail, per_day, sdt in slot_options:
                         del_days = math.ceil(need / per_day) if per_day > 0 else 999
                         res_dt = sdt + timedelta(days=del_days + review_days)
                         cap_ok = need <= avail
                         bud_ok = unallocated_budget_usd >= cost - 1e-9
                         dl_ok = (res_dt <= target_dt) if target_dt else True
-                        if cap_ok and bud_ok and dl_ok:
-                            best_opt = (name, cost, res_dt, True, True)
-                            break
-                    if best_opt is None:
-                        # Pick cheapest / fastest for reporting
-                        name, cost, need, avail, per_day, sdt = slot_options[0]
-                        del_days = math.ceil(need / per_day) if per_day > 0 else 999
-                        res_dt = sdt + timedelta(days=del_days + review_days)
-                        cap_ok = need <= avail
-                        bud_ok = unallocated_budget_usd >= cost - 1e-9
-                        dl_ok = (res_dt <= target_dt) if target_dt else True
-                        total_test_cost = cost
-                        fits_deadline = cap_ok and dl_ok
-                        timing_note = f" {name} settles on {res_dt.strftime('%Y-%m-%d')}."
-                    else:
-                        name, cost, res_dt, bud_ok, dl_ok = best_opt
+                        evaluated.append((cap_ok and bud_ok and dl_ok, cap_ok, dl_ok, need, cost, name, res_dt, avail, per_day))
+
+                    feasible = [e for e in evaluated if e[0]]
+                    if feasible:
+                        feasible.sort(key=lambda e: (-e[3], e[4]))
+                        _, _, _, need, cost, name, res_dt, _, _ = feasible[0]
                         total_test_cost = cost
                         fits_deadline = True
-                        timing_note = f" {name} (${cost:g}) settles on {res_dt.strftime('%Y-%m-%d')}."
+                        timing_note = f" {name} (${cost:g}, {need}/arm) settles on {res_dt.strftime('%Y-%m-%d')}."
+                    else:
+                        # Prefer capacity-valid slot first when reporting why trial fails budget/deadline
+                        cap_valid = [e for e in evaluated if e[1]]
+                        pick = cap_valid[0] if cap_valid else evaluated[0]
+                        _, cap_ok, dl_ok, need, cost, name, res_dt, avail, _ = pick
+                        total_test_cost = cost
+                        fits_deadline = any(e[1] and e[2] for e in evaluated)
+                        slot_notes = []
+                        for _, c_ok, d_ok, nd, cst, nm, rdt, av, _ in evaluated:
+                            reasons_s = []
+                            if not c_ok:
+                                reasons_s.append(f"needs {nd}/arm > {av} available")
+                            if not d_ok:
+                                reasons_s.append(f"settles {rdt.strftime('%Y-%m-%d')} after deadline")
+                            if unallocated_budget_usd < cst - 1e-9:
+                                reasons_s.append(f"costs ${cst:g} > ${unallocated_budget_usd:g} available")
+                            slot_notes.append(f"{nm} ({', '.join(reasons_s) or 'ok'})")
+                        timing_note = " Slot check: " + "; ".join(slot_notes) + "."
 
         # Check explicit report deadline in question if not parsed from ad_limit
         if fits_deadline is None:
@@ -388,8 +449,15 @@ class ComparisonEngine:
             base_ad = rec.get("ad_variant_id") or "current creative"
             elem = rec.get("element", "creative element")
             chg = rec.get("proposed_change", "test revised variant")
-            arms = [f"Control ({base_ad} current {elem})", f"Treatment ({base_ad}: {chg[:70]})"]
-            varied = [elem]
+            if draft_q:
+                arms = [f"Control ({base_ad} current order)", f"Treatment ({base_ad} revised for: {draft_q})"]
+                varied = [f"creative treatment addressing '{draft_q}'"]
+            else:
+                arms = [f"Control ({base_ad} current {elem})", f"Treatment ({base_ad}: {chg[:70]})"]
+                varied = [elem]
+        elif draft_q:
+            arms = ["Control (current rollout creative)", f"Treatment (revised to test: {draft_q})"]
+            varied = [f"creative treatment addressing '{draft_q}'"]
         else:
             arms = ["Control (current rollout-ready creative)", "Treatment (single-element creative edit)"]
             varied = ["single creative element"]

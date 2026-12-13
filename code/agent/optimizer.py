@@ -216,6 +216,9 @@ def optimize_budget(
                 float(c.scope.max_spend_usd) if c.scope.max_spend_usd is not None else budget
             )
 
+    shared_caps: list[dict[str, Any]] = constraints.get("shared_caps") or []
+    shared_remaining: list[float] = [float(sc["cap_usd"]) for sc in shared_caps]
+
     allocations: list[dict[str, Any]] = []
     for _, c in scored:
         if remaining_budget <= 1e-9:
@@ -224,7 +227,15 @@ def optimize_budget(
         if s_rem <= 1e-9:
             continue
         ad_cap = float(c.effective_ad_cap_usd) if c.effective_ad_cap_usd is not None else remaining_budget
-        alloc = min(remaining_budget, s_rem, ad_cap)
+        shared_cap_rem = remaining_budget
+        matching_shared_idxs = [
+            idx for idx, sc in enumerate(shared_caps) if c.ad_id in sc["ads"]
+        ]
+        for idx in matching_shared_idxs:
+            shared_cap_rem = min(shared_cap_rem, shared_remaining[idx])
+        if shared_cap_rem <= 1e-9:
+            continue
+        alloc = min(remaining_budget, s_rem, ad_cap, shared_cap_rem)
         if alloc <= 1e-9:
             continue
         alloc_clean = _clean_num(alloc)
@@ -235,7 +246,14 @@ def optimize_budget(
         })
         remaining_budget = round(remaining_budget - float(alloc_clean), 6)
         scope_remaining[c.scope_id] = round(s_rem - float(alloc_clean), 6)
+        for idx in matching_shared_idxs:
+            shared_remaining[idx] = round(shared_remaining[idx] - float(alloc_clean), 6)
 
     total_alloc = sum(float(a["allocation_usd"]) for a in allocations)
     unallocated = _clean_num(max(0.0, budget - total_alloc))
+    for sc in shared_caps:
+        notes.append(
+            f"Shared cap of ${_clean_num(float(sc['cap_usd']))} across {', '.join(sc['ads'])} "
+            f"(effective {sc['effective_on']}) enforced."
+        )
     return allocations, unallocated, notes

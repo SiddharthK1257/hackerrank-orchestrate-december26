@@ -83,3 +83,67 @@ def test_conditional_settled_zero_followup_test() -> None:
     row83, _ = planner.plan_case(reqs["case_83"])
     comps83 = json.loads(row83["comparisons_json"])
     assert not any(c.get("status") == "proposed" for c in comps83)
+
+
+def test_shared_cap_enforcement_and_draft_question_comparison() -> None:
+    repo, planner = _make_planner()
+    reqs = {r.case_id: r for r in repo.load_requests("marketing_requests.csv")}
+
+    # case_82: shared cap across ad_135 + ad_136 effective 2026-10-05 is $110 (< $125 budget)
+    row82, _ = planner.plan_case(reqs["case_82"])
+    alloc82 = json.loads(row82["allocations_json"])
+    assert sum(a["allocation_usd"] for a in alloc82) == 110
+    assert row82["unallocated_budget_usd"] == "15"
+    comps82 = json.loads(row82["comparisons_json"])
+    assert any(c.get("status") == "proposed" and "passing test result" in " ".join(c.get("varied", [])).lower() for c in comps82)
+
+
+def test_test_slot_cost_and_deadline_feasibility() -> None:
+    repo, planner = _make_planner()
+    reqs = {r.case_id: r for r in repo.load_requests("marketing_requests.csv")}
+
+    # case_50 vs case_88 (IKEA NY test: $50 cost, settles Jan 31 <= Jan 31)
+    row50, _ = planner.plan_case(reqs["case_50"])
+    p50 = [c for c in json.loads(row50["comparisons_json"]) if c.get("status") == "proposed"]
+    assert p50 and p50[0]["estimated_cost_usd"] == 50 and p50[0]["fits_budget"] is True and p50[0]["fits_deadline"] is True
+
+    row88, _ = planner.plan_case(reqs["case_88"])
+    p88 = [c for c in json.loads(row88["comparisons_json"]) if c.get("status") == "proposed"]
+    assert p88 and p88[0]["estimated_cost_usd"] == 50 and p88[0]["fits_budget"] is False and p88[0]["fits_deadline"] is True
+
+    # case_138 vs case_426 (Cadbury London video experiment by Dec 13)
+    row138, _ = planner.plan_case(reqs["case_138"])
+    p138 = [c for c in json.loads(row138["comparisons_json"]) if c.get("status") == "proposed"]
+    assert p138 and p138[0]["estimated_cost_usd"] == 46 and p138[0]["fits_budget"] is True and p138[0]["fits_deadline"] is True
+
+    row426, _ = planner.plan_case(reqs["case_426"])
+    p426 = [c for c in json.loads(row426["comparisons_json"]) if c.get("status") == "proposed"]
+    assert p426 and p426[0]["estimated_cost_usd"] == 46 and p426[0]["fits_budget"] is True and p426[0]["fits_deadline"] is False
+
+    # case_433 vs case_459 (Postman Standard vs Accelerated slots by Feb 25)
+    row433, _ = planner.plan_case(reqs["case_433"])
+    p433 = [c for c in json.loads(row433["comparisons_json"]) if c.get("status") == "proposed"]
+    assert p433 and p433[0]["estimated_cost_usd"] == 22 and p433[0]["fits_budget"] is True and p433[0]["fits_deadline"] is True
+
+    row459, _ = planner.plan_case(reqs["case_459"])
+    p459 = [c for c in json.loads(row459["comparisons_json"]) if c.get("status") == "proposed"]
+    assert p459 and p459[0]["fits_deadline"] is False
+
+
+def test_new_creative_brief_and_language_comparison() -> None:
+    repo, planner = _make_planner()
+    reqs = {r.case_id: r for r in repo.load_requests("marketing_requests.csv")}
+
+    # case_275: Renault new still-image brief -> ad_variant_id is None
+    row275, _ = planner.plan_case(reqs["case_275"])
+    crec275 = json.loads(row275["creative_recommendations_json"])
+    assert len(crec275) == 1 and crec275[0]["ad_variant_id"] is None
+
+    # case_640 & case_641: Flipkart Telugu copy vs te-IN audience language setting
+    row640, _ = planner.plan_case(reqs["case_640"])
+    comp640 = json.loads(row640["comparisons_json"])[0]
+    assert any("telugu" in v.lower() and "te-in" in v.lower() for v in comp640["varied"])
+
+    row641, _ = planner.plan_case(reqs["case_641"])
+    comp641 = json.loads(row641["comparisons_json"])[0]
+    assert len(comp641["varied"]) >= 2 and "multiple elements varied" in comp641["finding"].lower()

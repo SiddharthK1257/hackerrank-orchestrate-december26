@@ -244,6 +244,270 @@
         {"start_ms": 2700, "end_ms": 6200, "description": "GitHub Copilot App 'New automation' setup dialog showing Name, Trigger (Weekly), Time of day (10:00 AM), Day of week (Friday), and Prompt fields."},
         {"start_ms": 8700, "end_ms": 11600, "description": "Generated 'Release notes draft - August 17-21, 2026' output screen with 'Highlights' section visible."}
       ]
+    },
+    "media/anker-soundcore/aeroclip-open-ear-lifestyle-preview-1018299103893792.jpg": {
+      "media_type": "image",
+      "visual_summary": "Close-up lifestyle photo of a hand positioning a burgundy-and-jeweled open-ear clip earbud onto an ear with ANKER logo at top left.",
+      "tags": ["open-ear clip", "lifestyle close-up", "anker"]
+    },
+    "media/anker-soundcore/aeroclip-reviewer-call-clarity-preview-2595000334340609.jpg": {
+      "media_type": "image",
+      "visual_summary": "Reviewer holding a dark open-ear clip earbud toward the camera with caption 'The Anker' and blurred face in background.",
+      "tags": ["reviewer", "call clarity", "open-ear clip"]
+    },
+    "media/att/bring-your-phone-still-1448495016928983.jpg": {
+      "media_type": "image",
+      "visual_summary": "Blue AT&T graphic reading 'AT&T unlimited starting at $25/mo per line for 4 lines' with four hands holding yellow, white, orange, and teal smartphones.",
+      "tags": ["$25/mo", "4 lines", "hands holding phones"]
+    },
+    "media/barnes-and-noble/calico-critters-country-home-1589523562945412.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 15000, "description": "Child playing with the Red Roof Country Home playset with multiple critter figures and Christmas tree ('Each set sold separately')."},
+        {"start_ms": 15000, "end_ms": 30005, "description": "Critters gathered in holiday room and snowy exterior before box packshot 'Red Roof Country Home Gift Set - Secret Attic Playroom'."}
+      ],
+      "tags": ["country home", "play-focused", "red roof country home"]
+    },
+    "media/barnes-and-noble/calico-critters-cozy-cottage-1540755104503237.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 7500, "description": "Calico Critters Red Roof Cozy Cottage Starter Home with boy opening front door and placing bunny figure."},
+        {"start_ms": 7500, "end_ms": 15020, "description": "Girl playing with bunny figure on sofa inside cottage, ending with boxed starter home packshot."}
+      ],
+      "tags": ["cozy cottage", "starter home"]
+    },
+    "media/best-buy/garmin-holiday-smartwatch-gift-2496253980905304.jpg": {
+      "media_type": "image",
+      "visual_summary": "Blue holiday Best Buy creative reading 'Save $250' above a dark Garmin Fenix smartwatch resting on a yellow price tag with gold ornaments.",
+      "tags": ["garmin fenix", "save $250", "holiday gift"]
+    },
+    "media/cadbury/secret-santa-jeff-15s-1869056634436699.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 3000, "description": "Purple Cadbury Secret Santa Postal Service booth exterior."},
+        {"start_ms": 3000, "end_ms": 15000, "description": "Live performer inside Postal Service booth holding purple cards 'Send a free gift secretly' and 'Look out for posters where you live'."}
+      ],
+      "tags": ["live performer", "postal service", "send a free gift secretly"]
+    },
+    "media/chagee/tiramisu-teas-1-1714832280077078-03.jpg": {
+      "media_type": "image",
+      "visual_summary": "Polaroid-style photo of a single capped CHAGEE Da Hong Pao paper cup labeled 'tiramisu Base', 'Da Hong Pao tea', and 'tea'ramisu Da Hong Pao Milk tea'.",
+      "tags": ["single cup", "da hong pao", "paper cup"]
+    },
+    "media/chagee/tiramisu-teas-2-1891550318706123-01.jpg": {
+      "media_type": "image",
+      "visual_summary": "Polaroid-style card of a single CHAGEE tea'ramisu Da Hong Pao Milk tea with Cap alongside a smaller Da Hong Pao tea swatch inset.",
+      "tags": ["single served cocoa-topped cup", "da hong pao with cap", "ingredient inset"]
+    },
+    "media/chagee/tiramisu-teas-2-1891550318706123-02.jpg": {
+      "media_type": "image",
+      "visual_summary": "Two CHAGEE matcha cups side by side: green-topped 'tea'ramisu Matcha Latte' and cocoa-topped 'tea'ramisu Matcha Latte with Cap'.",
+      "tags": ["two matcha presentations", "matcha latte"]
+    },
+    "media/chagee/tiramisu-teas-2-1891550318706123-03.jpg": {
+      "media_type": "image",
+      "visual_summary": "Polaroid-style card of single capped CHAGEE tea'ramisu Da Hong Pao Milk tea paper cup.",
+      "tags": ["single cup", "da hong pao"]
+    },
+    "media/dailyobjects/stack-leatherette-camera-control-1737526587462512.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 20000, "description": "Close-up side profiles of Stack Leatherette cases highlighting metallic tactile buttons and camera control cutout."},
+        {"start_ms": 20000, "end_ms": 49630, "description": "Black and dark-blue Stack Leatherette cases rotating with magnetic stand attachment and DailyObjects logo."}
+      ],
+      "tags": ["camera control", "stack leatherette", "video"]
+    },
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-02.jpg": {
+      "media_type": "image",
+      "visual_summary": "Close-up of navy blue Stack Leatherette phone case with camera bump protection and headline 'Simply Timeless / A Refined Silhouette of Rich Leatherette.'",
+      "tags": ["navy blue case", "carousel slide"]
+    },
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-04.jpg": {
+      "media_type": "image",
+      "visual_summary": "Macro corner view of tan Stack Leatherette case around triple camera lenses with headline 'Elevated Protection / Raised Camera Bezel For Everyday Protection.'",
+      "tags": ["raised camera bezel", "tan case", "carousel slide"]
+    },
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-05.jpg": {
+      "media_type": "image",
+      "visual_summary": "Exploded layer diagram of the Stack Leatherette camera control button (Matte Glass, Metal Frame, Silicone, PCB, Silicone Coating) titled 'Always In Control'.",
+      "tags": ["camera control diagram", "exploded view", "carousel slide"]
+    },
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-06.jpg": {
+      "media_type": "image",
+      "visual_summary": "Seated model in olive blazer and dark trousers holding a black Stack Leatherette phone case in hand.",
+      "tags": ["black case", "lifestyle", "carousel slide"]
+    },
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-07.jpg": {
+      "media_type": "image",
+      "visual_summary": "Lineup of four Stack Leatherette colorways with kickstand, lanyard, MagSafe ring, and wallet attachments titled 'Do More With Stack / Mix. Match. Make It Yours!'",
+      "tags": ["multiple colorways", "modular accessories", "carousel slide"]
+    },
+    "media/dailyobjects/stack-leatherette-fit-and-finish-2566306807184176-08.jpg": {
+      "media_type": "image",
+      "visual_summary": "Top-down view of navy, dark-red, and black Stack Leatherette phone cases arranged on a red round pedestal table.",
+      "tags": ["three cases", "multiple colorways", "carousel slide"]
+    },
+    "media/dunkin/app-linked-breakfast-bundle-preview-3066598337020872.jpg": {
+      "media_type": "image",
+      "visual_summary": "Creator holding a Dunkin' breakfast croissant sandwich and iced coffee with on-screen caption 'trying Dunkin's $6 Meal Deal'.",
+      "tags": ["$6 meal deal", "breakfast bundle", "iced coffee"]
+    },
+    "media/flipkart/apparel-first-order-2747340085716616.jpg": {
+      "media_type": "image",
+      "visual_summary": "Studio fashion photo of a model wearing a black Nike collared polo shirt on a light neutral background.",
+      "tags": ["apparel", "black polo", "neutral background"]
+    },
+    "media/flipkart/pet-accessory-first-order-4829636330599991.jpg": {
+      "media_type": "image",
+      "visual_summary": "Product photo of a red circular acupressure foot twister disc on a white background.",
+      "tags": ["red disc", "home/fitness accessory"]
+    },
+    "media/github/one-patch-every-repo-1029248403561261.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 7500, "description": "GitHub Copilot App UI with headline 'A single change, scaled across the stack' selecting 2 repositories (github/release-dashboard and github/release-api)."},
+        {"start_ms": 7500, "end_ms": 15000, "description": "Orchestrated parallel sessions running across both repositories and opening 'Create PR' view."}
+      ],
+      "tags": ["copilot app", "multi-repo", "create pr"]
+    },
+    "media/gong-cha-vietnam/mint-series-drinks-preview-1803877917548951.jpg": {
+      "media_type": "image",
+      "visual_summary": "Festive cyan poster reading 'Mint' showing three mint-colored iced bubble tea and cookie-crumble drinks surrounded by mint leaves, cookies, and holiday ornaments.",
+      "tags": ["mint series", "three drinks", "holiday poster"]
+    },
+    "media/google-pixel/hilight-messaging-feature-preview-1961730711459941.jpg": {
+      "media_type": "image",
+      "visual_summary": "Close-up of smartphone camera bar glowing cyan beside a green WhatsApp bubble reading \"You're glowing 10:01 AM\".",
+      "tags": ["pixel camera bar", "whatsapp bubble", "glowing light"]
+    },
+    "media/ikea/wall-anchoring-dresser-1642332730796213.jpg": {
+      "media_type": "image",
+      "visual_summary": "Woman in red cardigan pointing to a tilted white four-drawer dresser with open drawers and plush toy, with white headline 'Anchoring furniture keeps homes safer'.",
+      "tags": ["tilted dresser and open drawers", "written anchoring safety headline"]
+    },
+    "media/ikea/wall-anchoring-family-safety-1471885648118788-preview-1642332730796213.jpg": {
+      "media_type": "image",
+      "visual_summary": "Woman in red cardigan pointing to a tilted white four-drawer dresser with open drawers and headline 'Anchoring furniture keeps homes safer'.",
+      "tags": ["tilted dresser and open drawers", "written anchoring safety headline"]
+    },
+    "media/jbl/soundgear-sisters-getaway-1148597707925628.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 10000, "description": "Woman running in airport concourse before outdoor 5K running footage."},
+        {"start_ms": 10000, "end_ms": 32000, "description": "Two sisters running outdoors ('and do a 5K') and festival photo clip with JBL logo."},
+        {"start_ms": 32000, "end_ms": 43070, "description": "Side-on profile showing blue open-ear clip on ear ('listen to our music') followed by sisters hugging."}
+      ],
+      "tags": ["forward-facing outdoor running", "side-on profile view", "blue open-ear clip"]
+    },
+    "media/lindt/christmas-gifts-delivered-1155160400293009.jpg": {
+      "media_type": "image",
+      "visual_summary": "Red holiday room with decorated Christmas tree wrapped in Lindt ribbon, wrapped gift boxes underneath, and gold text 'Lindt / Chocolate Gifts Delivered to your Door'.",
+      "tags": ["christmas tree", "gift boxes", "delivered to your door"]
+    },
+    "media/lovable/tools-that-fit-35s-1553684446562893.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 8000, "description": "Founder speaking to camera before switching to Atelier Hair Studio Lovable preview."},
+        {"start_ms": 8000, "end_ms": 34630, "description": "Demo of Lovable AI Booking Assistant answering salon appointment pricing and booking slots on laptop."}
+      ],
+      "tags": ["booking assistant demo", "lovable app"]
+    },
+    "media/meesho/first-order-offer-953573607005202.jpg": {
+      "media_type": "image",
+      "visual_summary": "Product flat-lay of a white and gold ethnic lehenga skirt with red embroidered blouse and bordered dupatta on white background.",
+      "tags": ["first-order offer", "ethnic apparel flat-lay", "lehenga"]
+    },
+    "media/meesho/returning-shopper-offer-1452758810354364.jpg": {
+      "media_type": "image",
+      "visual_summary": "Cluster of metallic purple and gold party balloons on white background.",
+      "tags": ["returning-shopper offer", "party balloons"]
+    },
+    "media/new-balance/holiday-footwear-in-store-29554070647538336.jpg": {
+      "media_type": "image",
+      "visual_summary": "Three New Balance shopping bags (white, red, grey) with tissue paper under headline 'Up to 40% off select styles' and participating-store validity fine print.",
+      "tags": ["up to 40% off", "shopping bags", "in-store validity"]
+    },
+    "media/nvidia/ai-factory-build-1713723466935127.jpg": {
+      "media_type": "image",
+      "visual_summary": "Engineer installing a gold-textured NVIDIA server module into a dark data-center rack.",
+      "tags": ["ai factory build", "hardware rack installation"]
+    },
+    "media/nvidia/ai-factory-roi-1124811817134233.jpg": {
+      "media_type": "image",
+      "visual_summary": "Wide aisle view of an NVIDIA AI factory data center lined with gold-front server racks.",
+      "tags": ["ai factory roi", "data center aisle"]
+    },
+    "media/puma/app-early-access-1829335934289583.jpg": {
+      "media_type": "image",
+      "visual_summary": "Two models in PUMA streetwear and red sneakers posed in a warm-toned room with boombox and posters under white PUMA logo.",
+      "tags": ["early-access", "streetwear duo", "red sneakers"]
+    },
+    "media/puma/app-exclusive-drops-1080446293931056.jpg": {
+      "media_type": "image",
+      "visual_summary": "Woman in black-and-white PUMA track jacket looking up from a smartphone in a purple-lit studio.",
+      "tags": ["app exclusive drops", "smartphone in hand"]
+    },
+    "media/red-bull/festive-plans-1-1141689365129194.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 3500, "description": "Animated holiday cartoon of people and dancing reindeer with Red Bull cans under string lights."},
+        {"start_ms": 3500, "end_ms": 6000, "description": "Two cans (Red Bull Zero and Pink Edition Sugarfree) in a pink sleigh with 'Red Bull gives you wiiings.'"}
+      ],
+      "tags": ["festive cartoon", "two cans in sleigh", "red bull"]
+    },
+    "media/red-bull/festive-plans-2-4732549503647523.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 3500, "description": "Animated holiday cartoon of people and dancing reindeer with Red Bull cans under string lights."},
+        {"start_ms": 3500, "end_ms": 6000, "description": "Two cans (Red Bull Zero and Pink Edition Sugarfree) in a pink sleigh with 'Red Bull gives you wiiings.'"}
+      ],
+      "tags": ["festive cartoon", "two cans in sleigh", "red bull"]
+    },
+    "media/samsung/fold8-keep-group-chats-1127073049896464.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 5000, "description": "Cast-led living room opening with woman speaking and 'SAMSUNG presents' title overlay."},
+        {"start_ms": 5000, "end_ms": 15020, "description": "Men conversing on blue sofa while handing over white smartphone, ending on 'SAMSUNG' black title card."}
+      ],
+      "tags": ["samsung presents", "group chat conversation", "cast-led opening"]
+    },
+    "media/square/merchant-payment-setup-1430259711995845.jpg": {
+      "media_type": "image",
+      "visual_summary": "Square ad reading 'Easy to set up. Ready to sell.' above a counter scene of a cafe worker handing a sandwich bag to a customer paying with a card by a Square terminal.",
+      "tags": ["easy to set up", "counter payment", "square terminal"]
+    },
+    "media/square/stored-card-invoice-workflow-1035355455972728.jpg": {
+      "media_type": "image",
+      "visual_summary": "Square ad reading 'Switch to Square and get paid faster.' above a bartender/cashier and customer tapping a card on a Square countertop POS stand.",
+      "tags": ["get paid faster", "countertop pos", "card tap"]
+    },
+    "media/starbucks/payment-and-rewards-1154833236943632.mp4": {
+      "media_type": "video",
+      "segments": [
+        {"start_ms": 0, "end_ms": 4000, "description": "Starbucks Rewards app 'Review order (2)' screen showing 'In store' and pickup time selector ('5-8 mins or reschedule') with headline 'Order in the app & pay your way'."},
+        {"start_ms": 4000, "end_ms": 10000, "description": "Holiday Starbucks cups ('Pay with cash, card or the app') and iced drinks with snowman cookie ('Whatever you use, earn Rewards')."}
+      ],
+      "tags": ["pickup time selector", "order in the app", "starbucks rewards"]
+    },
+    "media/target/airpods-max-product-still-1136690552479592.jpg": {
+      "media_type": "image",
+      "visual_summary": "Clean studio product shot of two white Apple AirPods stems on white background.",
+      "tags": ["airpods product still", "white earbuds"]
+    },
+    "media/target/apple-holiday-assortment-1332346628909092.jpg": {
+      "media_type": "image",
+      "visual_summary": "Holiday assortment graphic reading 'Give the gift of whoa!' displaying three iPhone rear views (orange, black, yellow), an iPad with Magic Keyboard, and an AirTag.",
+      "tags": ["apple holiday assortment", "give the gift of whoa"]
+    },
+    "media/ford-pro-uk/ranger-72-hour-test-drive-1346224535237521.jpg": {
+      "media_type": "image",
+      "visual_summary": "Orange Ford Ranger Plug-In Hybrid pickup truck with 'WHAT CAR? VAN OF THE YEAR AWARDS 2026' badge and bold blue headline 'DO MORE. BOOK A 72HR TEST DRIVE.'",
+      "tags": ["72hr test drive", "ford ranger phev", "award badge"]
+    },
+    "media/ford-pro-uk/e-transit-custom-grant-1446723580690528.jpg": {
+      "media_type": "image",
+      "visual_summary": "White all-electric Ford E-Transit Custom van parked at dusk with rear doors open as two workers unload blue cargo crates, with blue headline 'CLOCK IN, FULLY CHARGED'.",
+      "tags": ["electric van", "rear doors open", "workers unloading crates", "clock in fully charged"]
     }
   }
 }
